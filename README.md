@@ -1,1 +1,1 @@
-# ayam-jaya-mandiri.
+# ayam-jaya-mandiri
