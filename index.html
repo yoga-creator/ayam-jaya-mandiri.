@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayam Jaya Mandiri — Peternakan Ayam Modern & Berkualitas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f3f5f1;
+      margin: 0;
+      padding: 0;
+      color: #111827;
+    }
+
+    .pattern-bg {
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23558b2f' stroke-opacity='0.08' stroke-width='1.5'%3E%3Cellipse cx='35' cy='40' rx='10' ry='14' transform='rotate(-15 35 40)'/%3E%3Cpath d='M130 35c7-12 24-12 28 0-8 2-15 7-20 14-5-7-8-10-8-14z'/%3E%3Cpath d='M42 128c6-5 15-5 20 0 4 4 8 4 12 1-2 7-9 12-17 12-8 0-15-5-15-13z'/%3E%3Cellipse cx='140' cy='135' rx='9' ry='13' transform='rotate(18 140 135)'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-4">
+
+  <!-- Bingkai Aplikasi Mobile -->
+  <div id="app" class="relative w-full max-w-[480px] min-h-screen sm:min-h-[820px] pattern-bg sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-gray-200 overflow-hidden flex flex-col justify-between">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#2e5214] text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg transition-all duration-300 opacity-0 pointer-events-none">
+      Ditambahkan ke keranjang
+    </div>
+
+    <!-- Konten Utama Halaman -->
+    <main id="page-container" class="flex-1 overflow-y-auto no-scrollbar pb-24"></main>
+
+    <!-- Navigasi Bawah (muncul di halaman Home, Shop, Cart, User) -->
+    <nav id="bottom-nav" class="hidden fixed sm:absolute bottom-0 left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-gray-200 px-6 py-2.5 z-40">
+      <div class="grid grid-cols-4 items-center text-center">
+        <button onclick="navigate('home')" data-nav="home" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-800 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3.2L3 10.4V20a1 1 0 001 1h5v-6h6v6h5a1 1 0 001-1v-9.6l-9-7.2z"/>
+          </svg>
+          <span class="text-xs font-bold">Home</span>
+        </button>
+
+        <button onclick="navigate('shop')" data-nav="shop" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-800 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 7V6a5 5 0 0110 0v1h3a1 1 0 011 1v12a2 2 0 01-2 2H5a2 2 0 01-2-2V8a1 1 0 011-1h3zm2 0h6V6a3 3 0 00-6 0v1z"/>
+          </svg>
+          <span class="text-xs font-bold">Shop</span>
+        </button>
+
+        <button onclick="navigate('cart')" data-nav="cart" class="nav-btn relative flex flex-col items-center gap-1 py-1 text-gray-800 transition">
+          <div class="relative">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.2 14.8l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03.05z"/>
+            </svg>
+            <span id="cart-badge" class="hidden -top-1.5 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff8c00] text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-xs font-bold">Cart</span>
+        </button>
+
+        <button onclick="navigate('user')" data-nav="user" class="nav-btn flex flex-col items-center gap-1 py-1 text-gray-800 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+          </svg>
+          <span class="text-xs font-bold">User</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal Ubah Alamat -->
+    <div id="address-modal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-[380px] p-5 shadow-xl">
+        <h3 class="text-lg font-extrabold text-gray-900 mb-2">Ubah Alamat Pengiriman</h3>
+        <p class="text-xs text-gray-500 mb-3">Masukkan alamat lengkap tujuan pengiriman produk peternakan.</p>
+        <textarea id="address-input" rows="3" class="w-full border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:border-[#558b2f]" placeholder="Contoh: Jl. Raya Cibalongsari No. 12, Karawang"></textarea>
+        <div class="flex justify-end gap-2 mt-4">
+          <button onclick="closeAddressModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200">Batal</button>
+          <button onclick="saveAddress()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-[#ff8c00] hover:bg-[#e67e00]">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Riwayat Pesanan -->
+    <div id="orders-modal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-[400px] max-h-[80vh] flex flex-col p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-gray-900">Riwayat Pesanan</h3>
+          <button onclick="closeOrdersModal()" class="text-gray-500 hover:text-gray-800 font-bold text-lg">&times;</button>
+        </div>
+        <div id="orders-list" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+        <button onclick="closeOrdersModal()" class="mt-4 w-full py-2.5 rounded-xl bg-[#558b2f] text-white font-bold text-sm">Tutup</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      { id: 'telur-kampung', name: 'Telur Ayam Kampung', price: 28000, unit: '1Kg' },
+      { id: 'telur-horen', name: 'Telur Ayam Horen', price: 20000, unit: '1Kg' },
+      { id: 'telur-negeri', name: 'Telur Ayam Negeri', price: 24000, unit: '1Kg' },
+      { id: 'telur-omega', name: 'Telur Ayam Omega', price: 26000, unit: '1Kg' },
+    ];
+
+    const DEFAULT_STATE = {
+      currentPage: 'login',
+      user: {
+        name: 'John Doe',
+        email: 'example@email.com',
+        phone: '+62 812-3456-7890',
+        address: 'Pilih Alamat',
+      },
+      cart: [
+        { id: 'telur-horen', name: 'Telur Ayam Horen', price: 20000, unit: '1Kg', qty: 1 },
+        { id: 'telur-horen-2', name: 'Telur Ayam Horen', price: 20000, unit: '1Kg', qty: 1 },
+        { id: 'telur-horen-3', name: 'Telur Ayam Horen', price: 20000, unit: '1Kg', qty: 1 },
+      ],
+      orders: [
+        {
+          id: 'ORD-101',
+          date: '14 Des 2026',
+          total: 60000,
+          itemsCount: 3,
+          status: 'Selesai',
+        },
+        {
+          id: 'ORD-102',
+          date: '15 Des 2026',
+          total: 48000,
+          itemsCount: 2,
+          status: 'Dikirim',
+        },
+      ],
+      searchQuery: '',
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('ayam_jaya_mandiri_state');
+        if (saved) {
+          return { ...DEFAULT_STATE, ...JSON.parse(saved), user: { ...DEFAULT_STATE.user, ...(JSON.parse(saved).user || {}) } };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('ayam_jaya_mandiri_state', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function formatRupiah(num) {
+      return 'Rp. ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 1800);
+    }
+
+    function brandLogoSVG() {
+      return `
+        <div class="w-56 mx-auto bg-white rounded-tr-2xl rounded-bl-3xl border-[3px] border-[#eef4e8] shadow-sm p-4 flex flex-col items-center">
+          <svg viewBox="0 0 220 220" class="w-40 h-40">
+            <circle cx="110" cy="110" r="88" fill="#ffffff" stroke="#2e5214" stroke-width="6"/>
+            <g stroke="#ffa000" stroke-width="5" stroke-linecap="round">
+              <line x1="110" y1="28" x2="110" y2="54"/>
+              <line x1="78" y1="34" x2="88" y2="58"/>
+              <line x1="52" y1="50" x2="72" y2="68"/>
+              <line x1="35" y1="76" x2="59" y2="85"/>
+              <line x1="142" y1="34" x2="132" y2="58"/>
+              <line x1="168" y1="50" x2="148" y2="68"/>
+              <line x1="185" y1="76" x2="161" y2="85"/>
+              <line x1="192" y1="106" x2="166" y2="108"/>
+            </g>
+            <path d="M56 124c14-14 34-18 54-14-14 9-25 18-34 28-8-5-15-9-20-14z" fill="#ff8f00" stroke="#2e5214" stroke-width="3"/>
+            <path d="M52 136c16-10 34-12 52-7-15 6-26 13-35 21-7-5-13-9-17-14z" fill="#ffa726" stroke="#2e5214" stroke-width="3"/>
+            <path d="M74 148c12-18 32-28 54-24 14 2 22 10 24 22 2 12-6 22-20 25-20 4-42-2-58-23z" fill="#43a047" stroke="#2e5214" stroke-width="3.5"/>
+            <path d="M122 125c8-14 14-28 14-42 0-8 7-13 15-11 7 2 11 9 9 17-2 10-4 22-2 34-10 3-21 4-36 2z" fill="#fb8c00" stroke="#2e5214" stroke-width="3.5"/>
+            <path d="M136 69c-2-8 5-14 12-11 4-6 13-5 15 2 6 1 9 8 4 13-6 2-18 1-31-4z" fill="#e53935" stroke="#2e5214" stroke-width="2.5"/>
+            <path d="M158 84l11 4-11 5z" fill="#fdd835" stroke="#2e5214" stroke-width="2.5"/>
+            <path d="M156 93c2 6-1 11-5 11-3 0-5-4-4-9" fill="#e53935" stroke="#2e5214" stroke-width="2.2"/>
+            <circle cx="152" cy="82" r="2.5" fill="#2e5214"/>
+            <path d="M36 172c22-10 52-12 74-12s52 2 74 12" fill="none" stroke="#2e5214" stroke-width="4" stroke-linecap="round"/>
+            <g fill="#66bb6a" stroke="#2e5214" stroke-width="2.5">
+              <ellipse cx="55" cy="156" rx="6" ry="11" transform="rotate(-25 55 156)"/>
+              <ellipse cx="68" cy="148" rx="6" ry="11" transform="rotate(-10 68 148)"/>
+              <ellipse cx="47" cy="166" rx="5" ry="9" transform="rotate(-40 47 166)"/>
+              <ellipse cx="165" cy="156" rx="6" ry="11" transform="rotate(25 165 156)"/>
+              <ellipse cx="152" cy="148" rx="6" ry="11" transform="rotate(10 152 148)"/>
+              <ellipse cx="173" cy="166" rx="5" ry="9" transform="rotate(40 173 166)"/>
+            </g>
+          </svg>
+          <div class="text-center mt-1 leading-tight">
+            <div class="text-[15px] font-extrabold tracking-tight text-[#111827]">AYAM JAYA MANDIRI</div>
+            <div class="text-[8px] font-bold tracking-wider text-[#2e5214] uppercase mt-0.5">PETERNAKAN AYAM MODERN &amp; BERKUALITAS</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function eggBasketSVG(withPlus = true) {
+      return `
+        <div class="relative w-full aspect-square bg-[#edf4e6] rounded-2xl flex items-center justify-center p-3">
+          <svg viewBox="0 0 140 120" class="w-4/5 h-4/5">
+            <ellipse cx="56" cy="54" rx="13" ry="18" transform="rotate(-18 56 54)" fill="#f6c59b" stroke="#3b2818" stroke-width="3"/>
+            <ellipse cx="74" cy="48" rx="13" ry="18" transform="rotate(-4 74 48)" fill="#f7d5b5" stroke="#3b2818" stroke-width="3"/>
+            <ellipse cx="92" cy="55" rx="13" ry="18" transform="rotate(14 92 55)" fill="#e8ab78" stroke="#3b2818" stroke-width="3"/>
+            <ellipse cx="45" cy="63" rx="12" ry="16" transform="rotate(-25 45 63)" fill="#fbe2c8" stroke="#3b2818" stroke-width="3"/>
+            <path d="M26 66h88l-9 34c-2 7-8 11-15 11H50c-7 0-13-4-15-11L26 66z" fill="#c59363" stroke="#3b2818" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="22" y="61" width="96" height="9" rx="4.5" fill="#d4a373" stroke="#3b2818" stroke-width="3"/>
+            <g stroke="#6d4726" stroke-width="1.6" opacity="0.55">
+              <line x1="45" y1="70" x2="50" y2="110"/>
+              <line x1="70" y1="70" x2="70" y2="110"/>
+              <line x1="95" y1="70" x2="90" y2="110"/>
+              <line x1="29" y1="84" x2="111" y2="84"/>
+              <line x1="33" y1="98" x2="107" y2="98"/>
+            </g>
+          </svg>
+          ${withPlus ? `
+            <span class="absolute bottom-2.5 right-2.5 w-7 h-7 rounded-md bg-[#2f6f36] text-white font-bold text-lg flex items-center justify-center shadow-sm">+</span>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function scooterDeliverySVG() {
+      return `
+        <svg viewBox="0 0 150 115" class="w-32 h-24 shrink-0">
+          <rect x="78" y="16" width="54" height="34" rx="7" fill="#d4a373" stroke="#23301c" stroke-width="3"/>
+          <ellipse cx="94" cy="18" rx="8" ry="11" fill="#f7d5b5" stroke="#23301c" stroke-width="2.5"/>
+          <ellipse cx="116" cy="18" rx="8" ry="11" fill="#e8ab78" stroke="#23301c" stroke-width="2.5"/>
+          <path d="M28 74h58l14-20h26l6 20-8 12H36l-8-12z" fill="#558b2f" stroke="#23301c" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M52 54h28l-6 12H48z" fill="#33691e" stroke="#23301c" stroke-width="2.5"/>
+          <path d="M114 54l-6-22h12" fill="none" stroke="#cfd8dc" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="122" cy="33" r="5" fill="#fff59d" stroke="#23301c" stroke-width="2"/>
+          <circle cx="42" cy="88" r="15" fill="#37474f" stroke="#23301c" stroke-width="3"/>
+          <circle cx="42" cy="88" r="7" fill="#cfd8dc" stroke="#23301c" stroke-width="2.5"/>
+          <circle cx="118" cy="88" r="15" fill="#37474f" stroke="#23301c" stroke-width="3"/>
+          <circle cx="118" cy="88" r="7" fill="#cfd8dc" stroke="#23301c" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
+
+    function renderLogin() {
+      return `
+        <div class="px-7 pt-7 pb-8 flex flex-col justify-between min-h-full">
+          <div>
+            ${brandLogoSVG()}
+            <h1 class="text-2xl font-extrabold tracking-wide text-[#111827] mt-7 mb-5">LOGIN PAGE</h1>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+              <div>
+                <input id="login-email" type="email" value="${escapeAttr(state.user.email)}" required
+                  placeholder="E-MAIL"
+                  class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-900 placeholder:text-gray-800 placeholder:font-bold focus:outline-none focus:border-[#558b2f]" />
+              </div>
+              <div>
+                <input id="login-password" type="password" value="123456" required
+                  placeholder="PASSWORD"
+                  class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3.5 text-sm font-semibold text-gray-900 placeholder:text-gray-800 placeholder:font-bold focus:outline-none focus:border-[#558b2f]" />
+              </div>
+
+              <div class="grid grid-cols-12 gap-3 pt-2">
+                <button type="submit"
+                  class="col-span-7 bg-[#558b2f] hover:bg-[#467525] active:scale-[0.99] text-white font-extrabold text-sm tracking-wider py-3.5 px-4 rounded-md shadow flex items-center justify-between transition">
+                  <span>MASUK</span>
+                  <svg class="w-7 h-5" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="2" y1="10" x2="29" y2="10"/>
+                    <polyline points="21 3 29 10 21 17"/>
+                  </svg>
+                </button>
+                <button type="button" onclick="navigate('register')"
+                  class="col-span-5 bg-[#ff8c00] hover:bg-[#e67e00] active:scale-[0.99] text-white font-extrabold text-sm tracking-wider py-3.5 px-3 rounded-md shadow flex items-center justify-center transition">
+                  DAFTAR
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <p class="text-[11px] text-center text-gray-500 mt-8">
+            Ayam Jaya Mandiri &bull; Telur &amp; Produk Peternakan Segar
+          </p>
+        </div>
+      `;
+    }
+
+    function renderRegister() {
+      return `
+        <div class="px-7 pt-7 pb-8 flex flex-col justify-between min-h-full">
+          <div>
+            ${brandLogoSVG()}
+            <h1 class="text-2xl font-extrabold tracking-wide text-[#111827] mt-6 mb-4">DAFTAR AKUN</h1>
+
+            <form onsubmit="handleRegister(event)" class="space-y-3.5">
+              <input id="reg-name" type="text" value="${escapeAttr(state.user.name)}" required placeholder="NAMA LENGKAP"
+                class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3 text-sm font-semibold text-gray-900 placeholder:text-gray-700 placeholder:font-bold focus:outline-none focus:border-[#558b2f]" />
+              <input id="reg-email" type="email" value="${escapeAttr(state.user.email)}" required placeholder="E-MAIL"
+                class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3 text-sm font-semibold text-gray-900 placeholder:text-gray-700 placeholder:font-bold focus:outline-none focus:border-[#558b2f]" />
+              <input id="reg-password" type="password" required placeholder="PASSWORD"
+                class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3 text-sm font-semibold text-gray-900 placeholder:text-gray-700 placeholder:font-bold focus:outline-none focus:border-[#558b2f]" />
+
+              <div class="grid grid-cols-12 gap-3 pt-2">
+                <button type="submit"
+                  class="col-span-7 bg-[#558b2f] hover:bg-[#467525] text-white font-extrabold text-sm tracking-wider py-3.5 px-4 rounded-md shadow flex items-center justify-center transition">
+                  BUAT AKUN
+                </button>
+                <button type="button" onclick="navigate('login')"
+                  class="col-span-5 bg-[#ff8c00] hover:bg-[#e67e00] text-white font-extrabold text-sm tracking-wider py-3.5 px-3 rounded-md shadow flex items-center justify-center transition">
+                  KEMBALI
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const addressLabel = state.user.address && state.user.address.trim() ? state.user.address : 'Pilih Alamat';
+      return `
+        <div class="relative">
+          <div class="h-28 bg-gradient-to-br from-[#dcebd0] via-[#eef6e7] to-[#ffffff] relative overflow-hidden px-5 pt-3">
+            <div class="absolute inset-0 opacity-35" style="background-image: repeating-linear-gradient(-35deg, rgba(85,139,47,0.16) 0px, rgba(85,139,47,0.16) 14px, transparent 14px, transparent 28px);"></div>
+            <h1 class="relative text-2xl font-extrabold text-[#111827] tracking-tight">dari Rumah</h1>
+          </div>
+
+          <div class="px-5 -mt-6 relative z-10 space-y-5">
+            <div class="bg-white rounded-2xl shadow-md border border-gray-100 px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <svg class="w-5 h-5 text-[#111827] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 019.5 9 2.5 2.5 0 0112 6.5 2.5 2.5 0 0114.5 9 2.5 2.5 0 0112 11.5z"/>
+                </svg>
+                <span class="text-sm font-bold text-gray-900 truncate">${escapeHtml(addressLabel)}</span>
+              </div>
+              <button onclick="openAddressModal()"
+                class="bg-[#ff8c00] hover:bg-[#e67e00] active:scale-95 text-white text-xs font-extrabold tracking-wider px-4 py-2 rounded-lg shadow-sm shrink-0 transition">
+                UBAH
+              </button>
+            </div>
+
+            <div onclick="navigate('shop')" role="button" tabindex="0"
+              class="cursor-pointer bg-[#5d9632] hover:bg-[#52862b] active:scale-[0.99] rounded-3xl p-5 text-white shadow-md flex items-center justify-between gap-3 transition">
+              <div class="space-y-1 max-w-[58%]">
+                <p class="text-[21px] font-extrabold leading-snug">
+                  Kualitas<br/>Premium dari<br/>Peternakan<br/>Kami,
+                </p>
+              </div>
+              <div class="w-32 h-28 bg-[#eef5e8] rounded-2xl p-2 flex items-center justify-center relative shrink-0">
+                <svg viewBox="0 0 140 120" class="w-full h-full">
+                  <ellipse cx="56" cy="54" rx="13" ry="18" transform="rotate(-18 56 54)" fill="#f6c59b" stroke="#3b2818" stroke-width="3"/>
+                  <ellipse cx="74" cy="48" rx="13" ry="18" transform="rotate(-4 74 48)" fill="#f7d5b5" stroke="#3b2818" stroke-width="3"/>
+                  <ellipse cx="92" cy="55" rx="13" ry="18" transform="rotate(14 92 55)" fill="#e8ab78" stroke="#3b2818" stroke-width="3"/>
+                  <path d="M26 66h88l-9 34c-2 7-8 11-15 11H50c-7 0-13-4-15-11L26 66z" fill="#c59363" stroke="#3b2818" stroke-width="3.5" stroke-linejoin="round"/>
+                  <rect x="22" y="61" width="96" height="9" rx="4.5" fill="#d4a373" stroke="#3b2818" stroke-width="3"/>
+                </svg>
+                <span class="absolute bottom-2 right-2 w-7 h-7 rounded-md bg-[#2f6f36] text-white font-bold text-lg flex items-center justify-center">+</span>
+              </div>
+            </div>
+
+            <div onclick="navigate('shop')" role="button" tabindex="0"
+              class="cursor-pointer bg-[#254911] hover:bg-[#1e3c0d] active:scale-[0.99] rounded-3xl p-5 text-white shadow-md flex items-center justify-between gap-2 transition">
+              <div class="space-y-1 max-w-[58%]">
+                <p class="text-[20px] font-extrabold leading-snug">
+                  Pengiriman<br/>Cepat dan<br/>Aman Antar<br/>Daerah.
+                </p>
+              </div>
+              ${scooterDeliverySVG()}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShop() {
+      const q = (state.searchQuery || '').toLowerCase().trim();
+      const filtered = q
+        ? PRODUCTS.filter((p) => p.name.toLowerCase().includes(q))
+        : PRODUCTS;
+
+      return `
+        <div class="px-5 pt-8 pb-6">
+          <h1 class="text-center text-3xl font-extrabold text-[#111827] tracking-tight mb-5">Katalog Produk</h1>
+
+          <div class="bg-white rounded-full shadow-md border border-gray-100 pl-5 pr-2 py-2 flex items-center justify-between mb-6">
+            <input id="search-input" type="text" value="${escapeAttr(state.searchQuery)}"
+              oninput="handleSearch(this.value)"
+              placeholder="Cari Produk"
+              class="w-full bg-transparent text-sm font-semibold text-gray-800 placeholder:text-gray-800 focus:outline-none pr-2" />
+            <button onclick="focusSearch()" aria-label="Cari Produk"
+              class="w-10 h-10 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-white flex items-center justify-center shrink-0 transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </button>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="text-center py-12 bg-white/80 rounded-2xl border border-dashed border-gray-300">
+              <p class="text-sm font-bold text-gray-600">Produk "${escapeHtml(state.searchQuery)}" tidak ditemukan.</p>
+              <button onclick="handleSearch('')" class="mt-3 text-xs font-extrabold text-[#ff8c00] underline">Reset Pencarian</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 gap-4">
+              ${filtered.map((item) => `
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+                  <div class="p-2.5 pb-0">
+                    ${eggBasketSVG(true)}
+                  </div>
+                  <div class="bg-[#5d9632] text-white text-center font-extrabold text-xs sm:text-sm py-2 px-2 mt-2.5 truncate">
+                    ${escapeHtml(item.name)}
+                  </div>
+                  <button onclick="addToCart('${item.id}')"
+                    class="bg-[#ff8c00] hover:bg-[#e67e00] active:bg-[#d47400] text-white font-bold text-xs py-2 px-3 flex items-center justify-center gap-1.5 transition">
+                    <span>Add Cart</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.2 14.8l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03.05z"/>
+                    </svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderCart() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      return `
+        <div class="px-5 pt-8 pb-8">
+          <h1 class="text-center text-3xl font-extrabold text-[#111827] tracking-tight mb-6">Cart</h1>
+
+          ${state.cart.length === 0 ? `
+            <div class="bg-white rounded-3xl p-8 text-center shadow-sm border border-gray-100">
+              <p class="text-base font-bold text-gray-800 mb-2">Keranjang masih kosong</p>
+              <p class="text-xs text-gray-500 mb-5">Yuk pilih produk telur segar dari katalog peternakan kami.</p>
+              <button onclick="navigate('shop')" class="bg-[#ff8c00] hover:bg-[#e67e00] text-white font-extrabold text-sm px-5 py-2.5 rounded-xl">
+                Belanja Sekarang
+              </button>
+            </div>
+          ` : `
+            <div class="space-y-5">
+              ${state.cart.map((item, idx) => `
+                <div class="bg-white/95 rounded-2xl p-3 shadow-sm border border-gray-100 flex items-center gap-3.5">
+                  <div class="w-24 h-24 shrink-0">
+                    ${eggBasketSVG(true)}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                      <h2 class="text-base font-extrabold text-[#111827] truncate">${escapeHtml(item.name)}</h2>
+                      <button onclick="removeCartItem(${idx})" title="Hapus"
+                        class="w-8 h-8 rounded-full bg-[#e53935] hover:bg-[#c62828] text-white flex items-center justify-center shrink-0 shadow-sm transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 my-2">
+                      <span class="w-7 h-7 rounded-full border-[1.8px] border-[#2e5214] text-[#2e5214] font-extrabold text-xs flex items-center justify-center bg-white">
+                        ${item.qty}
+                      </span>
+                      <button onclick="changeQty(${idx}, -1)" aria-label="Kurangi jumlah"
+                        class="w-6 h-6 rounded-full bg-[#5d9632] hover:bg-[#4d7f28] text-white font-extrabold text-sm flex items-center justify-center leading-none">
+                        &minus;
+                      </button>
+                      <button onclick="changeQty(${idx}, 1)" aria-label="Tambah jumlah"
+                        class="w-6 h-6 rounded-full bg-[#5d9632] hover:bg-[#4d7f28] text-white font-extrabold text-sm flex items-center justify-center leading-none">
+                        +
+                      </button>
+                    </div>
+
+                    <div class="text-xs font-semibold text-gray-800 mb-2">
+                      ${formatRupiah(item.price)} / ${escapeHtml(item.unit || '1Kg')}
+                    </div>
+
+                    <div class="inline-block bg-[#5d9632] text-white font-extrabold text-sm px-4 py-1.5 rounded-lg shadow-sm">
+                      ${formatRupiah(item.price * item.qty)}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-gray-500">Total Pembayaran</div>
+                  <div class="text-lg font-extrabold text-[#2e5214]">${formatRupiah(subtotal)}</div>
+                </div>
+                <button onclick="checkoutCart()"
+                  class="bg-[#ff8c00] hover:bg-[#e67e00] active:scale-95 text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow transition">
+                  Checkout
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderUser() {
+      const totalOrders = state.orders.length;
+      const infoRows = [
+        { key: 'name', label: 'Full name', value: state.user.name },
+        { key: 'email', label: 'Email', value: state.user.email },
+        { key: 'phone', label: 'Phone', value: state.user.phone },
+        { key: 'address', label: 'Address', value: state.user.address === 'Pilih Alamat' ? 'Jl. Peternakan No. 1' : state.user.address },
+      ];
+
+      return `
+        <div class="pt-7 flex flex-col min-h-full">
+          <div class="flex flex-col items-center px-6 pb-6">
+            <div class="w-28 h-28 rounded-3xl bg-[#5d9632] shadow-md flex items-center justify-center text-white">
+              <svg class="w-20 h-20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+              </svg>
+            </div>
+            <h1 class="text-2xl font-extrabold text-[#111827] mt-3">${escapeHtml(state.user.name)}</h1>
+            <p class="text-sm text-gray-800 underline underline-offset-2">${escapeHtml(state.user.email)}</p>
+          </div>
+
+          <div class="flex-1 bg-[#e8efe2] border-t-[4px] border-[#254911] rounded-t-[44px] px-5 pt-6 pb-8">
+            <div class="grid grid-cols-2 gap-2.5 mb-5">
+              <div class="bg-white border border-gray-800 rounded-xl px-3 py-2.5 flex items-center gap-2 shadow-sm">
+                <svg class="w-4 h-4 text-[#111827] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.2 14.8l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03.05z"/>
+                </svg>
+                <span class="text-xs font-bold text-[#111827] truncate">Total Pesanan : ${totalOrders}</span>
+              </div>
+
+              <button onclick="openOrdersModal()"
+                class="bg-[#ff8c00] hover:bg-[#e67e00] text-white rounded-xl px-3 py-2.5 flex items-center justify-center gap-2 shadow-sm transition">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7 7V6a5 5 0 0110 0v1h3a1 1 0 011 1v12a2 2 0 01-2 2H5a2 2 0 01-2-2V8a1 1 0 011-1h3zm2 0h6V6a3 3 0 00-6 0v1z"/>
+                </svg>
+                <span class="text-[11px] font-extrabold tracking-wide uppercase truncate">RIWAYAT PESANAN</span>
+              </button>
+            </div>
+
+            <div class="divide-y divide-gray-300">
+              ${infoRows.map((row) => `
+                <div class="py-3.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <svg class="w-6 h-6 text-[#111827] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                    </svg>
+                    <div class="min-w-0">
+                      <div class="text-xs text-gray-700 font-medium">${escapeHtml(row.label)}</div>
+                      <div id="display-${row.key}" class="text-base font-extrabold text-[#111827] truncate">${escapeHtml(row.value)}</div>
+                    </div>
+                  </div>
+                  <button onclick="editProfileField('${row.key}', '${escapeAttr(row.label)}')" title="Edit ${escapeAttr(row.label)}"
+                    class="p-1.5 text-[#111827] hover:bg-black/5 rounded-lg shrink-0 transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-6 flex justify-center">
+              <button onclick="logout()"
+                class="bg-[#e53935] hover:bg-[#c62828] active:scale-95 text-white font-extrabold text-sm tracking-wider px-10 py-2.5 rounded-lg shadow transition">
+                LOG OUT
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function navigate(page) {
+      state.currentPage = page;
+      saveState();
+      render();
+      const container = document.getElementById('page-container');
+      if (container) container.scrollTop = 0;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('login-email');
+      if (emailInput && emailInput.value.trim()) {
+        state.user.email = emailInput.value.trim();
+      }
+      showToast('Selamat datang di Ayam Jaya Mandiri!');
+      navigate('home');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      if (name) state.user.name = name;
+      if (email) state.user.email = email;
+      saveState();
+      showToast('Akun berhasil dibuat!');
+      navigate('home');
+    }
+
+    function logout() {
+      showToast('Anda telah keluar');
+      navigate('login');
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      saveState();
+      render();
+      const input = document.getElementById('search-input');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+
+    function focusSearch() {
+      const input = document.getElementById('search-input');
+      if (input) input.focus();
+    }
+
+    function addToCart(productId) {
+      const prod = PRODUCTS.find((p) => p.id === productId);
+      if (!prod) return;
+      state.cart.push({
+        id: `${prod.id}-${Date.now()}`,
+        name: prod.name,
+        price: prod.price,
+        unit: prod.unit,
+        qty: 1,
+      });
+      saveState();
+      updateCartBadge();
+      showToast(`${prod.name} ditambahkan ke Cart`);
+    }
+
+    function changeQty(index, delta) {
+      const item = state.cart[index];
+      if (!item) return;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        state.cart.splice(index, 1);
+      } else {
+        item.qty = nextQty;
+      }
+      saveState();
+      render();
+    }
+
+    function removeCartItem(index) {
+      state.cart.splice(index, 1);
+      saveState();
+      render();
+      showToast('Item dihapus dari keranjang');
+    }
+
+    function checkoutCart() {
+      if (state.cart.length === 0) return;
+      const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const itemsCount = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      state.orders.unshift({
+        id: 'ORD-' + Math.floor(100 + Math.random() * 900),
+        date: '15 Des 2026',
+        total,
+        itemsCount,
+        status: 'Diproses',
+      });
+      state.cart = [];
+      saveState();
+      showToast('Pesanan berhasil dibuat!');
+      navigate('user');
+    }
+
+    function openAddressModal() {
+      const modal = document.getElementById('address-modal');
+      const input = document.getElementById('address-input');
+      input.value = state.user.address === 'Pilih Alamat' ? '' : state.user.address;
+      modal.classList.remove('hidden');
+      input.focus();
+    }
+
+    function closeAddressModal() {
+      document.getElementById('address-modal').classList.add('hidden');
+    }
+
+    function saveAddress() {
+      const val = document.getElementById('address-input').value.trim();
+      state.user.address = val || 'Pilih Alamat';
+      saveState();
+      closeAddressModal();
+      render();
+      showToast('Alamat pengiriman diperbarui');
+    }
+
+    function editProfileField(key, label) {
+      const currentVal = key === 'address' && state.user.address === 'Pilih Alamat'
+        ? 'Jl. Peternakan No. 1'
+        : state.user[key];
+      const nextVal = prompt(`Ubah ${label}:`, currentVal);
+      if (nextVal !== null && nextVal.trim() !== '') {
+        state.user[key] = nextVal.trim();
+        saveState();
+        render();
+        showToast(`${label} diperbarui`);
+      }
+    }
+
+    function openOrdersModal() {
+      const listEl = document.getElementById('orders-list');
+      if (state.orders.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">Belum ada riwayat pesanan.</p>`;
+      } else {
+        listEl.innerHTML = state.orders.map((ord) => `
+          <div class="border border-gray-200 rounded-xl p-3 bg-[#f9fbf7]">
+            <div class="flex items-center justify-between text-xs font-extrabold text-gray-800">
+              <span>${escapeHtml(ord.id)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#e3f2d5] text-[#2e5214]">${escapeHtml(ord.status)}</span>
+            </div>
+            <div class="text-xs text-gray-500 mt-1">${escapeHtml(ord.date)} &bull; ${ord.itemsCount} item</div>
+            <div class="text-sm font-extrabold text-[#2e5214] mt-1.5">${formatRupiah(ord.total)}</div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('orders-modal').classList.remove('hidden');
+    }
+
+    function closeOrdersModal() {
+      document.getElementById('orders-modal').classList.add('hidden');
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      if (!badge) return;
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      if (totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateNavActive() {
+      const nav = document.getElementById('bottom-nav');
+      const showNav = ['home', 'shop', 'cart', 'user'].includes(state.currentPage);
+      nav.classList.toggle('hidden', !showNav);
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.nav === state.currentPage;
+        btn.classList.toggle('text-[#ff8c00]', isActive);
+        btn.classList.toggle('text-gray-900', !isActive);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function render() {
+      const container = document.getElementById('page-container');
+      switch (state.currentPage) {
+        case 'register':
+          container.innerHTML = renderRegister();
+          break;
+        case 'home':
+          container.innerHTML = renderHome();
+          break;
+        case 'shop':
+          container.innerHTML = renderShop();
+          break;
+        case 'cart':
+          container.innerHTML = renderCart();
+          break;
+        case 'user':
+          container.innerHTML = renderUser();
+          break;
+        case 'login':
+        default:
+          container.innerHTML = renderLogin();
+          break;
+      }
+      updateNavActive();
+      updateCartBadge();
+    }
+
+    render();
+  </script>
+</body>
+</html>
