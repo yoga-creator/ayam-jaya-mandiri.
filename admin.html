@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayam Jaya Mandiri — Katalog Telur Segar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #eef2ea;
+      margin: 0;
+      padding: 0;
+      color: #111827;
+    }
+
+    .pattern-bg {
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23558b2f' stroke-opacity='0.07' stroke-width='1.5'%3E%3Cellipse cx='35' cy='40' rx='10' ry='14' transform='rotate(-15 35 40)'/%3E%3Cpath d='M130 35c7-12 24-12 28 0-8 2-15 7-20 14-5-7-8-10-8-14z'/%3E%3Cpath d='M42 128c6-5 15-5 20 0 4 4 8 4 12 1-2 7-9 12-17 12-8 0-15-5-15-13z'/%3E%3Cellipse cx='140' cy='135' rx='9' ry='13' transform='rotate(18 140 135)'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-stretch md:py-6 md:px-4">
+
+  <div id="app" class="relative w-full max-w-[480px] md:max-w-5xl min-h-screen md:min-h-[780px] pattern-bg md:rounded-[32px] md:shadow-2xl md:border md:border-gray-200 overflow-hidden flex flex-col">
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#254911] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none max-w-[92vw]">
+      <span class="w-2 h-2 rounded-full bg-[#ffa000] shrink-0"></span>
+      <span id="toast-text" class="truncate">Berhasil</span>
+    </div>
+
+    <!-- Grup Tombol Pojok Kanan Atas: Keranjang (1) & Chat Admin -->
+    <div id="top-right-dock" class="hidden fixed top-4 md:top-6 right-4 md:right-7 z-40 flex items-center gap-2.5">
+      <button onclick="navigate('cart')" class="relative w-12 h-12 rounded-full bg-[#ff8c00] hover:bg-[#e67e00] text-white shadow-xl flex items-center justify-center transition hover:scale-105" title="Keranjang" aria-label="Keranjang">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2zM7.2 14.8l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03.05z"/></svg>
+        <span id="cart-badge-top" class="hidden -top-1 -right-1 absolute min-w-[20px] h-5 px-1 rounded-full bg-[#254911] border-2 border-white text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+      <button onclick="openChatModal()" class="w-12 h-12 rounded-full bg-[#254911] hover:bg-[#1b360c] text-white shadow-xl flex items-center justify-center transition hover:scale-105" title="Chat Admin" aria-label="Chat Admin">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+      </button>
+    </div>
+
+    <!-- Konten Utama -->
+    <main id="page-container" class="flex-1 overflow-y-auto no-scrollbar pb-24"></main>
+
+    <!-- Navigasi Bawah Terpadu (HP & Laptop) -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] md:max-w-4xl bg-white/95 backdrop-blur border-t border-gray-200 px-4 py-2.5 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] md:rounded-b-[32px]">
+      <div class="grid grid-cols-4 items-center text-center">
+        <button onclick="navigate('home')" data-nav="home" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-gray-800 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2L3 10.4V20a1 1 0 001 1h5v-6h6v6h5a1 1 0 001-1v-9.6l-9-7.2z"/></svg>
+          <span class="text-[11px] font-bold">Home</span>
+        </button>
+
+        <button onclick="navigate('shop')" data-nav="shop" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-gray-800 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7V6a5 5 0 0110 0v1h3a1 1 0 011 1v12a2 2 0 01-2 2H5a2 2 0 01-2-2V8a1 1 0 011-1h3zm2 0h6V6a3 3 0 00-6 0v1z"/></svg>
+          <span class="text-[11px] font-bold">Shop</span>
+        </button>
+
+        <button onclick="openNotifModal()" class="relative flex flex-col items-center gap-0.5 py-1 text-gray-800 transition">
+          <div class="relative">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 00-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span id="notif-badge-bottom" class="hidden -top-1.5 -right-2 absolute min-w-[16px] h-4 px-1 rounded-full bg-[#e53935] text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+          </div>
+          <span class="text-[11px] font-bold">Notif</span>
+        </button>
+
+        <button onclick="navigate('user')" data-nav="user" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-gray-800 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+          <span class="text-[11px] font-bold">Profil</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal Detail Produk -->
+    <div id="product-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="product-modal-content" class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[460px] p-5 shadow-2xl"></div>
+    </div>
+
+    <!-- Modal Checkout 1 Barang Langsung -->
+    <div id="direct-checkout-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="direct-checkout-content" class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[480px] max-h-[88vh] overflow-y-auto p-5 shadow-2xl"></div>
+    </div>
+
+    <!-- Modal Ubah Alamat -->
+    <div id="address-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl w-full max-w-[420px] p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-extrabold text-gray-900">Alamat Pengiriman Telur</h3>
+          <button onclick="closeAddressModal()" class="text-gray-400 hover:text-gray-700 text-xl font-bold">&times;</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button type="button" onclick="pickPresetAddress('Jl. Raya Cibalongsari No. 18, Klari, Karawang')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eef5e8] text-[#2e5214]">Karawang Timur</button>
+          <button type="button" onclick="pickPresetAddress('Perum Galuh Mas Blok C-12, Telukjambe, Karawang')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eef5e8] text-[#2e5214]">Galuh Mas</button>
+          <button type="button" onclick="pickPresetAddress('Jl. Ahmad Yani No. 45, Cikarang Utara, Bekasi')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#eef5e8] text-[#2e5214]">Cikarang</button>
+        </div>
+        <textarea id="address-input" rows="3" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-medium focus:outline-none focus:border-[#558b2f]"></textarea>
+        <div class="flex justify-end gap-2 mt-4">
+          <button onclick="closeAddressModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-gray-600 bg-gray-100">Batal</button>
+          <button onclick="saveAddress()" class="px-5 py-2 rounded-xl text-sm font-extrabold text-white bg-[#ff8c00]">Simpan Alamat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Notifikasi -->
+    <div id="notif-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl w-full max-w-[460px] max-h-[82vh] flex flex-col p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-gray-900">Notifikasi</h3>
+            <p class="text-[11px] text-gray-500">Update pesanan, kurir, refund, rating &amp; admin</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="markAllNotifRead()" class="text-[11px] font-extrabold text-[#2e5214] underline">Tandai dibaca</button>
+            <button onclick="closeNotifModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold text-lg flex items-center justify-center">&times;</button>
+          </div>
+        </div>
+        <div id="notif-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+    </div>
+
+    <!-- Modal Chat Admin -->
+    <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[440px] h-[78vh] sm:h-[560px] flex flex-col overflow-hidden shadow-2xl">
+        <div class="bg-[#254911] text-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-sm font-extrabold">Chat Admin Ayam Jaya Mandiri</div>
+            <div class="text-[10px] text-[#cfe3bf] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#66bb6a]"></span> Online · Balasan cepat</div>
+          </div>
+          <button onclick="closeChatModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-lg flex items-center justify-center">&times;</button>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#f4f8f0]"></div>
+        <div class="px-3 pt-2 bg-white border-t border-gray-200 flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="sendQuickChat('Apakah stok Telur A ready?')" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#eef5e8] text-[#2e5214] whitespace-nowrap">Stok ready?</button>
+          <button type="button" onclick="sendQuickChat('Bagaimana cara pengembalian dana?')" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#eef5e8] text-[#2e5214] whitespace-nowrap">Info refund</button>
+          <button type="button" onclick="sendQuickChat('Kapan pesanan saya dikirim?')" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#eef5e8] text-[#2e5214] whitespace-nowrap">Status kirim</button>
+        </div>
+        <form onsubmit="handleSendChat(event)" class="p-3 bg-white flex items-center gap-2">
+          <input id="chat-input" type="text" required placeholder="Tulis pesan ke admin..." class="flex-1 border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#558b2f]" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-white text-xs font-extrabold">Kirim</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Pengembalian Dana (Refund) -->
+    <div id="refund-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl w-full max-w-[430px] p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-extrabold text-gray-900">Ajukan Pengembalian Dana</h3>
+          <button onclick="closeRefundModal()" class="text-gray-400 hover:text-gray-700 text-xl font-bold">&times;</button>
+        </div>
+        <p id="refund-order-label" class="text-xs text-gray-500 mb-3"></p>
+        <form onsubmit="submitRefund(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">Alasan</label>
+            <select id="refund-reason" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs font-bold bg-white">
+              <option value="Telur pecah saat pengiriman">Telur pecah saat pengiriman</option>
+              <option value="Jumlah telur kurang">Jumlah telur kurang</option>
+              <option value="Pesanan tidak sesuai">Pesanan tidak sesuai varian</option>
+              <option value="Pengiriman terlalu terlambat">Pengiriman terlalu terlambat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">Catatan Tambahan</label>
+            <textarea id="refund-note" rows="3" required placeholder="Jelaskan kondisi paket atau bukti foto/video unboxing..." class="w-full border border-gray-300 rounded-xl p-3 text-xs"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeRefundModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-100">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-[#e53935]">Kirim Pengajuan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Rating & Konfirmasi Rating -->
+    <div id="rating-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl w-full max-w-[420px] p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-extrabold text-gray-900">Beri Rating Kurir &amp; Pesanan</h3>
+          <button onclick="closeRatingModal()" class="text-gray-400 hover:text-gray-700 text-xl font-bold">&times;</button>
+        </div>
+        <p id="rating-order-label" class="text-xs text-gray-500 mb-3"></p>
+        <div id="rating-stars-picker" class="flex justify-center gap-2 my-3"></div>
+        <p id="rating-stars-text" class="text-center text-xs font-extrabold text-[#2e5214] mb-3"></p>
+        <textarea id="rating-comment" rows="3" placeholder="Tulis ulasan kualitas telur dan kecepatan kurir..." class="w-full border border-gray-300 rounded-xl p-3 text-xs"></textarea>
+        <div class="flex justify-end gap-2 mt-4">
+          <button type="button" onclick="closeRatingModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 bg-gray-100">Batal</button>
+          <button type="button" onclick="confirmRating()" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-[#ff8c00]">Konfirmasi Rating</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const EGG_IMAGES = {
+      ayamA: 'https://images.pexels.com/photos/162712/egg-white-food-protein-162712.jpeg?auto=compress&cs=tinysrgb&w=600',
+      ayamB: 'https://images.pexels.com/photos/8129730/pexels-photo-8129730.jpeg?auto=compress&cs=tinysrgb&w=600',
+      bebek: 'https://images.pexels.com/photos/6621350/pexels-photo-6621350.jpeg?auto=compress&cs=tinysrgb&w=600',
+      puyuh: 'https://images.pexels.com/photos/4110256/pexels-photo-4110256.jpeg?auto=compress&cs=tinysrgb&w=600',
+      kampung: 'https://images.pexels.com/photos/13655141/pexels-photo-13655141.jpeg?auto=compress&cs=tinysrgb&w=600',
+      omega: 'https://images.pexels.com/photos/29802845/pexels-photo-29802845.jpeg?auto=compress&cs=tinysrgb&w=600'
+    };
+
+    const EGG_PRODUCTS = [
+      { id: 'telur-a', name: 'Telur A', subtitle: 'Ayam negeri · Premium · 1 kg (±16 butir)', tags: ['Semua', 'Ayam', 'Premium'], price: 30000, unit: '1 kg (±16 butir)', rating: 5, photo: EGG_IMAGES.ayamA, fallback: EGG_IMAGES.ayamB, desc: 'Telur ayam negeri grade A pilihan dengan ukuran seragam dan cangkang bersih.' },
+      { id: 'telur-b', name: 'Telur B', subtitle: 'Ayam negeri · Standard · 1 kg (±16 butir)', tags: ['Semua', 'Ayam'], price: 26000, unit: '1 kg (±16 butir)', rating: 4, photo: EGG_IMAGES.ayamB, fallback: EGG_IMAGES.ayamA, desc: 'Telur ayam negeri harian yang ekonomis untuk rumah tangga maupun usaha kuliner.' },
+      { id: 'telur-bebek', name: 'Telur Bebek', subtitle: 'Bebek · Standard · 10 butir', tags: ['Semua', 'Bebek'], price: 38000, unit: '10 butir', rating: 5, photo: EGG_IMAGES.bebek, fallback: EGG_IMAGES.ayamA, desc: 'Telur bebek segar dengan ukuran besar dan kuning telur kaya rasa.' },
+      { id: 'telur-puyuh', name: 'Telur Puyuh', subtitle: 'Puyuh · Standard · 30 butir', tags: ['Semua', 'Puyuh'], price: 24000, unit: '30 butir', rating: 5, photo: EGG_IMAGES.puyuh, fallback: EGG_IMAGES.kampung, desc: 'Telur puyuh segar bercorak khas hasil sortasi harian.' },
+      { id: 'telur-kampung-organik', name: 'Telur Kampung Organik', subtitle: 'Ayam kampung · Organic · 1 kg (±16 butir)', tags: ['Semua', 'Ayam', 'Organic'], price: 34000, unit: '1 kg (±16 butir)', rating: 5, photo: EGG_IMAGES.kampung, fallback: EGG_IMAGES.ayamB, desc: 'Telur ayam kampung organik dari pakan alami dengan rasa gurih.' },
+      { id: 'telur-omega-premium', name: 'Telur Omega-3', subtitle: 'Ayam pilihan · Organic & Premium · 15 butir', tags: ['Semua', 'Ayam', 'Organic', 'Premium'], price: 36000, unit: '15 butir', rating: 5, photo: EGG_IMAGES.omega, fallback: EGG_IMAGES.ayamB, desc: 'Telur unggulan tinggi Omega-3 dalam tray anti-pecah.' }
+    ];
+
+    const VA_BANKS = [
+      { id: 'BCA', bankName: 'BCA Virtual Account', vaNumber: '8277081234567890' },
+      { id: 'BRI', bankName: 'BRI Virtual Account', vaNumber: '2621508123456789' },
+      { id: 'MANDIRI', bankName: 'Mandiri Virtual Account', vaNumber: '8801208123456780' },
+      { id: 'BNI', bankName: 'BNI Virtual Account', vaNumber: '9880812345678901' }
+    ];
+
+    const QRIS_INFO = { merchantName: 'AYAM JAYA MANDIRI', nmid: 'ID1026008123456' };
+
+    const COURIER_STAGES = [
+      { label: 'Pesanan Diterima', note: 'Order masuk & antrean sortasi kandang dimulai' },
+      { label: 'Dikemas Tray Anti-Pecah', note: 'Telur dicek kualitas & dilapisi bantalan pelindung' },
+      { label: 'Dijemput Kurir AJM', note: 'Kurir peternakan mengambil paket telur' },
+      { label: 'Dalam Perjalanan ke Alamat', note: 'Kurir sedang menuju lokasi pengiriman pelanggan' },
+      { label: 'Tiba di Tujuan', note: 'Paket telur diterima dengan aman' }
+    ];
+
+    const FILTER_TABS = ['Semua', 'Ayam', 'Bebek', 'Puyuh', 'Organic', 'Premium'];
+
+    const SHIPPING_METHODS = [
+      { id: 'instant', label: 'Kurir Peternakan Anti-Pecah (Hari Ini)', cost: 8000, courierName: 'Rudi Pratama (Kurir AJM Express)' },
+      { id: 'regular', label: 'Pengiriman Reguler Kemasan Tray', cost: 5000, courierName: 'Hendra Wijaya (Kurir Reguler AJM)' },
+      { id: 'pickup', label: 'Ambil Sendiri di Kandang', cost: 0, courierName: 'Loket Pengambilan Kandang AJM' }
+    ];
+
+    const PAYMENT_METHODS = [
+      { id: 'QRIS', label: 'QRIS' },
+      { id: 'VA', label: 'Virtual Account' },
+      { id: 'COD', label: 'COD' }
+    ];
+
+    const DEFAULT_CHAT = [
+      { sender: 'admin', text: 'Halo! Selamat datang di Ayam Jaya Mandiri. Ada yang bisa kami bantu?', time: 'Online' }
+    ];
+
+    const DEFAULT_NOTIFS = [
+      { id: 'n-welcome', title: 'Selamat Datang di AJM', body: 'Panen telur segar siap dikirim dengan tray anti-pecah.', time: 'Hari ini', read: false }
+    ];
+
+    const DEFAULT_STATE = {
+      currentPage: 'login',
+      isAuthenticated: false,
+      registeredUsers: [],
+      pendingOtp: null,
+      otpError: '',
+      loginError: '',
+      registerError: '',
+      directCheckout: null,
+      activeRefundIndex: null,
+      activeRatingIndex: null,
+      tempRatingStars: 5,
+      chatMessages: DEFAULT_CHAT,
+      notifications: DEFAULT_NOTIFS,
+      user: { name: '', email: '', phone: '', address: 'Jl. Raya Cibalongsari No. 18, Klari, Karawang' },
+      cart: [{ productId: 'telur-a', qty: 1 }, { productId: 'telur-b', qty: 2 }],
+      orders: [],
+      searchQuery: '',
+      selectedFilter: 'Semua',
+      selectedShipping: 'instant',
+      selectedPayment: 'QRIS',
+      selectedBankVA: 'BCA'
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('ajm_katalog_telur_v10');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const merged = {
+            ...DEFAULT_STATE,
+            ...parsed,
+            user: { ...DEFAULT_STATE.user, ...(parsed.user || {}) },
+            registeredUsers: Array.isArray(parsed.registeredUsers) ? parsed.registeredUsers : [],
+            chatMessages: Array.isArray(parsed.chatMessages) && parsed.chatMessages.length ? parsed.chatMessages : DEFAULT_CHAT,
+            notifications: Array.isArray(parsed.notifications) ? parsed.notifications : DEFAULT_NOTIFS
+          };
+          if (!merged.isAuthenticated && merged.currentPage !== 'register' && merged.currentPage !== 'otp') merged.currentPage = 'login';
+          return merged;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try { localStorage.setItem('ajm_katalog_telur_v10', JSON.stringify(state)); } catch (e) {}
+    }
+
+    function pushNotif(title, body) {
+      const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      state.notifications.unshift({ id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), title, body, time, read: false });
+      saveState();
+      updateBadges();
+    }
+
+    function formatRupiah(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
+      showToast(`${label} disalin: ${text}`);
+    }
+
+    function eyeOpenSVG() {
+      return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    }
+
+    function eyeClosedSVG() {
+      return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    }
+
+    function toggleInputPassword(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const showNow = input.type === 'password';
+      input.type = showNow ? 'text' : 'password';
+      if (btnEl) btnEl.innerHTML = showNow ? eyeClosedSVG() : eyeOpenSVG();
+    }
+
+    function brandLogoSVG() {
+      return `
+        <div class="w-56 mx-auto bg-white rounded-tr-2xl rounded-bl-3xl border-[3px] border-[#eef4e8] shadow-sm p-4 flex flex-col items-center">
+          <svg viewBox="0 0 220 220" class="w-36 h-36">
+            <circle cx="110" cy="110" r="88" fill="#ffffff" stroke="#2e5214" stroke-width="6"/>
+            <g stroke="#ffa000" stroke-width="5" stroke-linecap="round"><line x1="110" y1="28" x2="110" y2="54"/><line x1="78" y1="34" x2="88" y2="58"/><line x1="52" y1="50" x2="72" y2="68"/><line x1="35" y1="76" x2="59" y2="85"/><line x1="142" y1="34" x2="132" y2="58"/><line x1="168" y1="50" x2="148" y2="68"/><line x1="185" y1="76" x2="161" y2="85"/><line x1="192" y1="106" x2="166" y2="108"/></g>
+            <path d="M56 124c14-14 34-18 54-14-14 9-25 18-34 28-8-5-15-9-20-14z" fill="#ff8f00" stroke="#2e5214" stroke-width="3"/>
+            <path d="M74 148c12-18 32-28 54-24 14 2 22 10 24 22 2 12-6 22-20 25-20 4-42-2-58-23z" fill="#43a047" stroke="#2e5214" stroke-width="3.5"/>
+            <path d="M122 125c8-14 14-28 14-42 0-8 7-13 15-11 7 2 11 9 9 17-2 10-4 22-2 34-10 3-21 4-36 2z" fill="#fb8c00" stroke="#2e5214" stroke-width="3.5"/>
+            <path d="M136 69c-2-8 5-14 12-11 4-6 13-5 15 2 6 1 9 8 4 13-6 2-18 1-31-4z" fill="#e53935" stroke="#2e5214" stroke-width="2.5"/>
+            <path d="M158 84l11 4-11 5z" fill="#fdd835" stroke="#2e5214" stroke-width="2.5"/>
+          </svg>
+          <div class="text-center mt-1 leading-tight">
+            <div class="text-[15px] font-extrabold tracking-tight text-[#111827]">AYAM JAYA MANDIRI</div>
+            <div class="text-[8px] font-bold tracking-wider text-[#2e5214] uppercase mt-0.5">PETERNAKAN AYAM MODERN &amp; BERKUALITAS</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function miniBadgeSVG() {
+      return `<div class="w-11 h-11 rounded-full bg-[#eef5e8] border-2 border-[#2e5214] flex items-center justify-center shrink-0"><svg viewBox="0 0 48 48" class="w-8 h-8"><ellipse cx="20" cy="24" rx="9" ry="12" transform="rotate(-15 20 24)" fill="#f6c59b" stroke="#2e5214" stroke-width="2.5"/><ellipse cx="29" cy="25" rx="8" ry="11" transform="rotate(14 29 25)" fill="#fff7eb" stroke="#2e5214" stroke-width="2.5"/></svg></div>`;
+    }
+
+    function eggPhotoCardHTML(item) {
+      return `<div class="w-full aspect-square bg-[#edf4e6] rounded-2xl overflow-hidden flex items-center justify-center"><img src="${escapeAttr(item.photo)}" alt="${escapeAttr(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='${escapeAttr(item.fallback)}';" class="w-full h-full object-cover" /></div>`;
+    }
+
+    function qrisCodeSVG() {
+      return `<div class="bg-white border-2 border-[#2e5214] rounded-2xl p-3 flex flex-col items-center"><div class="w-full flex items-center justify-between text-[10px] font-extrabold text-[#2e5214] mb-1.5 px-1"><span>QRIS STANDAR NASIONAL</span><span class="bg-[#eef5e8] px-2 py-0.5 rounded">SCAN BAYAR</span></div><div class="w-32 h-32 bg-white p-2 rounded-xl border border-gray-200 flex items-center justify-center"><svg viewBox="0 0 120 120" class="w-full h-full"><rect x="6" y="6" width="32" height="32" rx="4" fill="none" stroke="#111827" stroke-width="6"/><rect x="16" y="16" width="12" height="12" fill="#111827"/><rect x="82" y="6" width="32" height="32" rx="4" fill="none" stroke="#111827" stroke-width="6"/><rect x="92" y="16" width="12" height="12" fill="#111827"/><rect x="6" y="82" width="32" height="32" rx="4" fill="none" stroke="#111827" stroke-width="6"/><rect x="16" y="92" width="12" height="12" fill="#111827"/><rect x="48" y="48" width="24" height="12" rx="2" fill="#2e5214"/><rect x="48" y="68" width="10" height="22" fill="#111827"/><rect x="66" y="68" width="14" height="10" fill="#111827"/></svg></div><div class="text-xs font-extrabold mt-1.5">${escapeHtml(QRIS_INFO.merchantName)}</div><div class="text-[10px] font-bold text-gray-600">NMID: ${escapeHtml(QRIS_INFO.nmid)}</div></div>`;
+    }
+
+    function starsHTML(count = 5) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) html += `<span class="${i <= count ? 'text-[#ffa000]' : 'text-gray-300'} text-xs leading-none">★</span>`;
+      return `<div class="flex items-center gap-0.5 mt-1">${html}</div>`;
+    }
+
+    function scooterDeliverySVG() {
+      return `<svg viewBox="0 0 150 115" class="w-28 h-20 shrink-0"><rect x="78" y="16" width="54" height="34" rx="7" fill="#d4a373" stroke="#23301c" stroke-width="3"/><path d="M28 74h58l14-20h26l6 20-8 12H36l-8-12z" fill="#558b2f" stroke="#23301c" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="88" r="15" fill="#37474f" stroke="#23301c" stroke-width="3"/><circle cx="118" cy="88" r="15" fill="#37474f" stroke="#23301c" stroke-width="3"/></svg>`;
+    }
+
+    function renderLogin() {
+      return `
+        <div class="px-6 md:px-10 py-8 md:py-12 flex flex-col justify-center min-h-full max-w-md mx-auto">
+          ${brandLogoSVG()}
+          <div class="mt-7 mb-5">
+            <h1 class="text-2xl font-extrabold text-[#111827]">LOGIN PAGE</h1>
+            <p class="text-xs text-gray-500 mt-1">${state.registeredUsers.length ? 'Masukkan email dan kata sandi akun terdaftar.' : 'Silakan daftar akun & verifikasi OTP email terlebih dahulu.'}</p>
+          </div>
+          ${state.loginError ? `<div class="mb-4 bg-red-50 border border-red-300 text-red-700 text-xs font-bold rounded-xl px-3.5 py-2.5">${escapeHtml(state.loginError)}</div>` : ''}
+          <form onsubmit="handleLogin(event)" class="space-y-4">
+            <input id="login-email" type="email" required placeholder="Masukkan email terdaftar" class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3.5 text-sm font-semibold focus:outline-none focus:border-[#558b2f]" />
+            <div class="relative">
+              <input id="login-password" type="password" required placeholder="Masukkan kata sandi" class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl pl-4 pr-12 py-3.5 text-sm font-semibold focus:outline-none focus:border-[#558b2f]" />
+              <button type="button" onclick="toggleInputPassword('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 p-1">${eyeOpenSVG()}</button>
+            </div>
+            <div class="grid grid-cols-12 gap-3 pt-1">
+              <button type="submit" class="col-span-7 bg-[#558b2f] hover:bg-[#467525] text-white font-extrabold text-sm py-3.5 px-4 rounded-xl shadow flex items-center justify-between"><span>MASUK</span><span>&rarr;</span></button>
+              <button type="button" onclick="navigate('register')" class="col-span-5 bg-[#ff8c00] hover:bg-[#e67e00] text-white font-extrabold text-sm py-3.5 px-3 rounded-xl shadow">DAFTAR</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderRegister() {
+      return `
+        <div class="px-6 md:px-10 py-8 md:py-12 flex flex-col justify-center min-h-full max-w-md mx-auto">
+          ${brandLogoSVG()}
+          <h1 class="text-2xl font-extrabold mt-6 mb-3">DAFTAR AKUN</h1>
+          ${state.registerError ? `<div class="mb-3 bg-red-50 border border-red-300 text-red-700 text-xs font-bold rounded-xl px-3.5 py-2.5">${escapeHtml(state.registerError)}</div>` : ''}
+          <form onsubmit="handleRegister(event)" class="space-y-3">
+            <input id="reg-name" type="text" required placeholder="NAMA LENGKAP" class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3 text-sm font-semibold" />
+            <input id="reg-email" type="email" required placeholder="E-MAIL (TUJUAN OTP)" class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3 text-sm font-semibold" />
+            <input id="reg-phone" type="tel" required placeholder="NOMOR WHATSAPP / HP" class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3 text-sm font-semibold" />
+            <div class="relative">
+              <input id="reg-password" type="password" required minlength="4" placeholder="PASSWORD (MIN. 4 KARAKTER)" class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl pl-4 pr-12 py-3 text-sm font-semibold" />
+              <button type="button" onclick="toggleInputPassword('reg-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 p-1">${eyeOpenSVG()}</button>
+            </div>
+            <div class="grid grid-cols-12 gap-3 pt-2">
+              <button type="submit" class="col-span-7 bg-[#558b2f] text-white font-extrabold text-sm py-3.5 rounded-xl shadow">KIRIM OTP EMAIL</button>
+              <button type="button" onclick="navigate('login')" class="col-span-5 bg-[#ff8c00] text-white font-extrabold text-sm py-3.5 rounded-xl shadow">KEMBALI</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderOtpPage() {
+      const otpObj = state.pendingOtp;
+      if (!otpObj) return renderRegister();
+      return `
+        <div class="px-6 md:px-10 py-8 md:py-12 flex flex-col justify-center min-h-full max-w-md mx-auto">
+          ${brandLogoSVG()}
+          <h1 class="text-2xl font-extrabold mt-6">VERIFIKASI OTP</h1>
+          <p class="text-xs text-gray-600 mt-1 mb-4">Kode OTP 6 digit dikirim ke <strong>${escapeHtml(otpObj.email)}</strong>.</p>
+          <div class="mb-4 bg-[#f4f8f0] border border-[#cde0bd] rounded-2xl p-3.5">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-[#2e5214]">
+              <span>Email Masuk (Simulasi OTP)</span>
+              <button type="button" onclick="copyText('${escapeAttr(otpObj.code)}', 'Kode OTP')" class="underline text-[#ff8c00]">Salin</button>
+            </div>
+            <div class="mt-2 bg-white border border-dashed border-[#558b2f] rounded-xl py-2 text-center text-xl font-extrabold tracking-[0.35em] text-[#254911]">${escapeHtml(otpObj.code)}</div>
+          </div>
+          ${state.otpError ? `<div class="mb-3 bg-red-50 border border-red-300 text-red-700 text-xs font-bold rounded-xl px-3.5 py-2.5">${escapeHtml(state.otpError)}</div>` : ''}
+          <form onsubmit="handleVerifyOtp(event)" class="space-y-3.5">
+            <input id="otp-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="000000" class="w-full bg-white border-[1.8px] border-[#222222] rounded-xl px-4 py-3 text-center text-lg font-extrabold tracking-[0.35em]" />
+            <div class="grid grid-cols-12 gap-2.5">
+              <button type="submit" class="col-span-7 bg-[#558b2f] text-white font-extrabold text-xs sm:text-sm py-3.5 rounded-xl shadow">KONFIRMASI OTP</button>
+              <button type="button" onclick="resendOtp()" class="col-span-5 bg-[#ff8c00] text-white font-extrabold text-xs py-3.5 rounded-xl shadow">KIRIM ULANG</button>
+            </div>
+          </form>
+          <button type="button" onclick="cancelOtp()" class="mt-5 text-xs font-bold text-gray-500 underline text-center">Kembali ke pendaftaran</button>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const addressLabel = state.user.address || 'Pilih Alamat';
+      const firstName = (state.user.name || 'Pelanggan').split(' ')[0];
+      const topEggs = EGG_PRODUCTS.slice(0, 4);
+      return `
+        <div class="relative pb-6">
+          <div class="bg-gradient-to-br from-[#dcebd0] via-[#eef6e7] to-[#ffffff] px-5 md:px-7 pt-5 md:pt-7 pb-10 flex items-center justify-between pr-32 md:pr-36">
+            <div>
+              <p class="text-xs font-bold text-[#2e5214]">Halo, ${escapeHtml(firstName)}!</p>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-[#111827]">Telur Segar dari Rumah</h1>
+            </div>
+          </div>
+
+          <div class="px-5 md:px-7 -mt-6 space-y-5">
+            <div class="bg-white rounded-2xl shadow-md border border-gray-100 px-4 py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-gray-400 uppercase">Tujuan Pengiriman</div>
+                <div class="text-xs sm:text-sm font-extrabold text-gray-900 truncate">${escapeHtml(addressLabel)}</div>
+              </div>
+              <button onclick="openAddressModal()" class="bg-[#ff8c00] text-white text-xs font-extrabold px-4 py-2 rounded-xl shrink-0">UBAH</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div onclick="navigate('shop')" class="cursor-pointer bg-[#5d9632] rounded-3xl p-5 text-white shadow-md flex items-center justify-between gap-3">
+                <div>
+                  <span class="bg-white/20 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">Katalog Telur</span>
+                  <p class="text-lg font-extrabold leading-snug mt-1">Kualitas Premium dari Peternakan</p>
+                  <p class="text-[11px] text-white/90 mt-1">Checkout 1 barang langsung &rarr;</p>
+                </div>
+                <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0"><img src="${EGG_IMAGES.ayamA}" alt="Telur Ayam" class="w-full h-full object-cover" /></div>
+              </div>
+
+              <div onclick="navigate('user')" class="cursor-pointer bg-[#254911] rounded-3xl p-5 text-white shadow-md flex items-center justify-between gap-2">
+                <div>
+                  <span class="bg-[#ff8c00] text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">Profil &amp; Kurir</span>
+                  <p class="text-lg font-extrabold leading-snug mt-1">Status Kurir, Refund &amp; Rating</p>
+                  <p class="text-[11px] text-white/85 mt-1">Kelola di halaman Profil &rarr;</p>
+                </div>
+                ${scooterDeliverySVG()}
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-extrabold text-[#111827]">Pilihan Terlaris</h2>
+                <button onclick="navigate('shop')" class="text-xs font-extrabold text-[#ff8c00] hover:underline">Lihat Semua</button>
+              </div>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                ${topEggs.map((item) => `
+                  <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <div>
+                      <div onclick="openProductModal('${item.id}')" class="cursor-pointer">${eggPhotoCardHTML(item)}</div>
+                      <div onclick="openProductModal('${item.id}')" class="cursor-pointer mt-2">
+                        <div class="text-sm font-extrabold text-gray-900">${escapeHtml(item.name)}</div>
+                        <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(item.subtitle)}</div>
+                        <div class="text-sm font-extrabold mt-1">${formatRupiah(item.price)}</div>
+                        ${starsHTML(item.rating)}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-2.5">
+                      <button onclick="addToCart('${item.id}')" class="w-8 h-8 rounded-lg bg-[#eef5e8] text-[#2e5214] font-extrabold text-xs">+</button>
+                      <button onclick="openDirectCheckout('${item.id}')" class="flex-1 h-8 rounded-lg bg-[#ff8c00] text-white text-[11px] font-extrabold">Checkout</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShop() {
+      const q = (state.searchQuery || '').toLowerCase().trim();
+      const filtered = EGG_PRODUCTS.filter((p) => (state.selectedFilter === 'Semua' || p.tags.includes(state.selectedFilter)) && (!q || p.name.toLowerCase().includes(q) || p.subtitle.toLowerCase().includes(q)));
+      return `
+        <div class="px-5 md:px-7 pt-6 pb-8">
+          <div class="flex items-center gap-3 mb-2 pr-28">${miniBadgeSVG()}<h1 class="text-xl sm:text-2xl font-extrabold uppercase">KATALOG TELUR</h1></div>
+          <div class="h-1 w-full bg-[#ffa000] rounded-full mb-4"></div>
+          <div class="flex flex-col md:flex-row md:items-center gap-3 mb-4">
+            <input id="search-input" type="text" value="${escapeAttr(state.searchQuery)}" oninput="handleSearch(this.value)" placeholder="Cari telur ayam, bebek, puyuh..." class="flex-1 bg-white rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none" />
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              ${FILTER_TABS.map((tab) => `<button onclick="selectFilter('${tab}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${state.selectedFilter === tab ? 'bg-[#254911] text-white' : 'bg-white text-gray-700 border border-gray-200'}">${escapeHtml(tab)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            ${filtered.map((item) => `
+              <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 flex flex-col justify-between">
+                <div>
+                  <div onclick="openProductModal('${item.id}')" class="cursor-pointer">${eggPhotoCardHTML(item)}</div>
+                  <div onclick="openProductModal('${item.id}')" class="cursor-pointer mt-2.5">
+                    <div class="text-sm font-extrabold text-gray-900">${escapeHtml(item.name)}</div>
+                    <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(item.subtitle)}</div>
+                    <div class="text-sm font-extrabold mt-1">${formatRupiah(item.price)}</div>
+                    ${starsHTML(item.rating)}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 mt-2.5">
+                  <button onclick="addToCart('${item.id}')" class="w-8 h-8 rounded-lg bg-[#eef5e8] text-[#2e5214] font-extrabold text-xs">+</button>
+                  <button onclick="openDirectCheckout('${item.id}')" class="flex-1 h-8 rounded-lg bg-[#ff8c00] text-white text-[11px] font-extrabold">Checkout</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPaymentPanel(grandTotal, isDirect = false) {
+      const selectedBank = VA_BANKS.find((b) => b.id === state.selectedBankVA) || VA_BANKS[0];
+      const onSelectBank = isDirect ? 'selectBankVADirect' : 'selectBankVA';
+      if (state.selectedPayment === 'QRIS') return `<div class="mt-2.5 bg-[#f9fbf7] border border-[#cde0bd] rounded-2xl p-3 space-y-2">${qrisCodeSVG()}<div class="flex justify-between text-xs bg-white border rounded-xl px-3 py-2"><span>Total QRIS</span><span class="font-extrabold text-[#2e5214]">${formatRupiah(grandTotal)}</span></div></div>`;
+      if (state.selectedPayment === 'VA') return `<div class="mt-2.5 bg-[#f9fbf7] border border-[#cde0bd] rounded-2xl p-3 space-y-2">${VA_BANKS.map((b) => `<div onclick="${onSelectBank}('${b.id}')" class="cursor-pointer rounded-xl border p-2.5 flex items-center justify-between ${b.id === selectedBank.id ? 'bg-white border-[#558b2f]' : 'bg-white/70 border-gray-200'}"><div><div class="text-[11px] font-extrabold">${escapeHtml(b.bankName)}</div><div class="text-xs font-extrabold text-[#2e5214]">${escapeHtml(b.vaNumber)}</div></div><button type="button" onclick="event.stopPropagation(); copyText('${b.vaNumber}', 'No. VA')" class="px-2.5 py-1 rounded-lg bg-[#ff8c00] text-white text-[11px] font-extrabold">Salin</button></div>`).join('')}</div>`;
+      return `<div class="mt-2.5 bg-[#f9fbf7] border border-gray-200 rounded-2xl p-3 text-xs"><strong>COD:</strong> Siapkan uang pas ${formatRupiah(grandTotal)} saat kurir tiba.</div>`;
+    }
+
+    function renderCart() {
+      const detailedCart = state.cart.map((c, index) => { const p = EGG_PRODUCTS.find((x) => x.id === c.productId); return p ? { ...p, qty: c.qty, index } : null; }).filter(Boolean);
+      const subtotal = detailedCart.reduce((s, i) => s + i.price * i.qty, 0);
+      const shippingObj = SHIPPING_METHODS.find((s) => s.id === state.selectedShipping) || SHIPPING_METHODS[0];
+      const total = detailedCart.length ? subtotal + shippingObj.cost : 0;
+      return `
+        <div class="px-5 md:px-7 pt-7 pb-8">
+          <h1 class="text-2xl md:text-3xl font-extrabold mb-1">Cart</h1>
+          <p class="text-xs text-gray-500 mb-5">${detailedCart.length} varian telur di keranjang</p>
+          ${detailedCart.length === 0 ? `<div class="bg-white rounded-3xl p-8 text-center border"><p class="font-extrabold mb-3">Keranjang kosong</p><button onclick="navigate('shop')" class="bg-[#ff8c00] text-white font-extrabold text-sm px-6 py-2.5 rounded-xl">Buka Katalog</button></div>` : `
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              <div class="md:col-span-7 space-y-3">
+                ${detailedCart.map((it) => `
+                  <div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center gap-3">
+                    <div class="w-20 h-20 shrink-0">${eggPhotoCardHTML(it)}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex justify-between"><h2 class="text-sm font-extrabold truncate">${escapeHtml(it.name)}</h2><button onclick="removeCartItem(${it.index})" class="w-6 h-6 rounded-full bg-[#e53935] text-white text-xs font-bold">&times;</button></div>
+                      <div class="flex items-center gap-2 my-1"><span class="text-xs font-extrabold">${it.qty}x</span><button onclick="changeQty(${it.index}, -1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">-</button><button onclick="changeQty(${it.index}, 1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">+</button></div>
+                      <div class="text-xs font-extrabold text-[#2e5214]">${formatRupiah(it.price * it.qty)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="md:col-span-5 bg-white rounded-2xl p-4 shadow-sm border space-y-3">
+                <div class="flex justify-between text-xs"><span class="font-extrabold">Alamat</span><button onclick="openAddressModal()" class="text-[#ff8c00] font-extrabold">Ubah</button></div>
+                <p class="text-xs text-gray-600 bg-[#f8faf6] p-2.5 rounded-xl border">${escapeHtml(state.user.address)}</p>
+                <select onchange="changeShipping(this.value)" class="w-full border rounded-xl px-3 py-2 text-xs font-bold">${SHIPPING_METHODS.map((m) => `<option value="${m.id}" ${state.selectedShipping === m.id ? 'selected' : ''}>${escapeHtml(m.label)} (${m.cost === 0 ? 'Gratis' : formatRupiah(m.cost)})</option>`).join('')}</select>
+                <div class="grid grid-cols-3 gap-1.5">${PAYMENT_METHODS.map((pm) => `<button type="button" onclick="changePayment('${pm.id}')" class="py-2 rounded-xl text-[11px] font-extrabold border ${state.selectedPayment === pm.id ? 'bg-[#eef5e8] border-[#558b2f] text-[#2e5214]' : 'bg-white border-gray-200'}">${pm.id}</button>`).join('')}</div>
+                ${renderPaymentPanel(total, false)}
+                <div class="border-t pt-3 flex items-center justify-between"><div><div class="text-[11px] text-gray-500">Total</div><div class="text-lg font-extrabold text-[#2e5214]">${formatRupiah(total)}</div></div><button onclick="checkoutCart()" class="bg-[#ff8c00] text-white font-extrabold text-sm px-5 py-3 rounded-xl shadow">Buat Pesanan</button></div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderUser() {
+      return `
+        <div class="p-5 md:p-8 max-w-3xl mx-auto space-y-5">
+          <div class="bg-white rounded-3xl p-5 shadow-sm border flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-[#5d9632] text-white flex items-center justify-center font-extrabold text-2xl shrink-0">${escapeHtml((state.user.name || 'U')[0].toUpperCase())}</div>
+            <div class="text-center sm:text-left flex-1">
+              <h1 class="text-xl font-extrabold">${escapeHtml(state.user.name)}</h1>
+              <p class="text-xs text-gray-600">${escapeHtml(state.user.email)}</p>
+            </div>
+            <button onclick="logout()" class="bg-[#e53935] text-white font-extrabold text-xs px-5 py-2.5 rounded-xl">LOG OUT</button>
+          </div>
+
+          <div class="bg-[#e8efe2] rounded-3xl p-5 space-y-2.5">
+            <h2 class="text-sm font-extrabold text-[#254911] mb-1">Informasi Akun</h2>
+            ${[['name','Nama Lengkap',state.user.name],['email','Email (OTP)',state.user.email],['phone','WhatsApp',state.user.phone],['address','Alamat Utama',state.user.address]].map(([k,l,v]) => `<div class="bg-white rounded-2xl px-4 py-3 flex items-center justify-between"><div><div class="text-[11px] text-gray-500 font-semibold">${l}</div><div class="text-sm font-extrabold">${escapeHtml(v)}</div></div><button onclick="editProfileField('${k}','${l}')" class="text-xs font-extrabold text-[#2e5214] underline">Edit</button></div>`).join('')}
+          </div>
+
+          <!-- Status Kurir, Refund & Rating di Bagian Profil Saja -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-extrabold text-[#111827]">Status Kurir &amp; Rating Pesanan</h2>
+                <p class="text-xs text-gray-500">Update status kurir, ajukan pengembalian dana, dan konfirmasi rating</p>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#eef5e8] text-[#2e5214]">${state.orders.length} Order</span>
+            </div>
+
+            ${state.orders.length === 0 ? `<p class="text-xs text-gray-500 text-center py-6 bg-[#f9fbf7] rounded-2xl border">Belum ada pesanan. Checkout telur di Katalog untuk melacak kurir.</p>` : state.orders.map((ord, idx) => {
+              const isArrived = ord.courierStageIndex >= COURIER_STAGES.length - 1;
+              return `
+                <div class="border border-gray-200 rounded-2xl p-4 bg-[#f9fbf7] space-y-2.5">
+                  <div class="flex justify-between text-xs font-extrabold">
+                    <span>${escapeHtml(ord.id)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#e3f2d5] text-[#2e5214]">${escapeHtml(ord.status)}</span>
+                  </div>
+                  <div class="text-[11px] text-gray-700">Resi: <strong>${escapeHtml(ord.trackingCode)}</strong> &bull; ${escapeHtml(ord.courierName)}</div>
+                  <div class="space-y-1 pl-2.5 border-l-2 border-[#558b2f]">
+                    ${(ord.courierHistory || []).map((h) => `<div class="text-[11px] bg-white p-2 rounded-lg"><div class="flex justify-between font-extrabold"><span>${escapeHtml(h.title)}</span><span class="text-[10px] text-gray-400">${escapeHtml(h.time)}</span></div><div class="text-[10px] text-gray-600">${escapeHtml(h.detail)}</div></div>`).join('')}
+                  </div>
+
+                  ${ord.refund ? `
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-2.5 text-[11px]">
+                      <div class="font-extrabold text-red-700">Pengembalian Dana: ${escapeHtml(ord.refund.status)}</div>
+                      <div class="text-gray-700">Alasan: ${escapeHtml(ord.refund.reason)}</div>
+                      <div class="text-gray-500">Catatan: ${escapeHtml(ord.refund.note)}</div>
+                    </div>
+                  ` : ''}
+
+                  ${ord.ratingData && ord.ratingData.confirmed ? `
+                    <div class="bg-[#fff8e1] border border-[#ffe082] rounded-xl p-2.5 text-[11px]">
+                      <div class="font-extrabold text-[#e65100]">✓ Rating Terkonfirmasi: ${'★'.repeat(ord.ratingData.stars)} (${ord.ratingData.stars}/5)</div>
+                      <div class="text-gray-700 mt-0.5">"${escapeHtml(ord.ratingData.comment)}"</div>
+                    </div>
+                  ` : ''}
+
+                  <div class="flex flex-wrap justify-between items-center pt-1 gap-2">
+                    <span class="text-sm font-extrabold text-[#2e5214]">${formatRupiah(ord.total)}</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${!ord.refund ? `<button onclick="openRefundModal(${idx})" class="px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-extrabold">Ajukan Refund</button>` : ''}
+                      ${!isArrived ? `<button onclick="advanceCourierStage(${idx})" class="px-3 py-1.5 rounded-xl bg-[#ff8c00] text-white text-[11px] font-extrabold">Update Status Kurir</button>` : `
+                        <button onclick="openRatingModal(${idx})" class="px-3 py-1.5 rounded-xl bg-[#254911] text-white text-[11px] font-extrabold">${ord.ratingData ? 'Ubah Rating' : 'Beri Rating'}</button>
+                      `}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Notifikasi
+    function openNotifModal() { renderNotifList(); document.getElementById('notif-modal').classList.remove('hidden'); }
+    function closeNotifModal() { document.getElementById('notif-modal').classList.add('hidden'); }
+    function renderNotifList() {
+      const el = document.getElementById('notif-list');
+      if (!state.notifications.length) { el.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">Belum ada notifikasi.</p>`; return; }
+      el.innerHTML = state.notifications.map((n) => `
+        <div class="rounded-2xl p-3 border ${n.read ? 'bg-white border-gray-100' : 'bg-[#f4f8f0] border-[#cde0bd]'}">
+          <div class="flex justify-between items-center text-xs font-extrabold"><span>${escapeHtml(n.title)}</span><span class="text-[10px] text-gray-400">${escapeHtml(n.time)}</span></div>
+          <p class="text-[11px] text-gray-600 mt-0.5">${escapeHtml(n.body)}</p>
+        </div>
+      `).join('');
+    }
+    function markAllNotifRead() {
+      state.notifications.forEach((n) => { n.read = true; });
+      saveState(); updateBadges(); renderNotifList(); showToast('Semua notifikasi ditandai dibaca');
+    }
+
+    // Chat Admin
+    function openChatModal() { renderChatMessages(); document.getElementById('chat-modal').classList.remove('hidden'); }
+    function closeChatModal() { document.getElementById('chat-modal').classList.add('hidden'); }
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages');
+      if (!box) return;
+      box.innerHTML = state.chatMessages.map((m) => `
+        <div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs ${m.sender === 'user' ? 'bg-[#558b2f] text-white rounded-br-sm' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-sm'}">
+            <div>${escapeHtml(m.text)}</div>
+            <div class="text-[9px] mt-1 ${m.sender === 'user' ? 'text-white/75 text-right' : 'text-gray-400'}">${escapeHtml(m.time || '')}</div>
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendQuickChat(text) { document.getElementById('chat-input').value = text; handleSendChat(new Event('submit')); }
+    function handleSendChat(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = (input ? input.value : '').trim();
+      if (!text) return;
+      const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      state.chatMessages.push({ sender: 'user', text, time });
+      input.value = '';
+      saveState(); renderChatMessages();
+
+      setTimeout(() => {
+        const lower = text.toLowerCase();
+        let reply = 'Terima kasih, pesan Anda sudah diterima Admin AJM.';
+        if (lower.includes('stok') || lower.includes('ready')) reply = 'Semua varian telur ready panen pagi ini!';
+        else if (lower.includes('refund') || lower.includes('kembali')) reply = 'Ajukan refund di halaman Profil → riwayat pesanan → Ajukan Refund.';
+        else if (lower.includes('kirim') || lower.includes('kurir')) reply = 'Estimasi pengiriman kurir 2–4 jam untuk area lokal.';
+        state.chatMessages.push({ sender: 'admin', text: reply, time });
+        pushNotif('Balasan Chat Admin', reply);
+        renderChatMessages();
+      }, 600);
+    }
+
+    // Refund & Rating
+    function openRefundModal(idx) {
+      const ord = state.orders[idx]; if (!ord) return;
+      state.activeRefundIndex = idx;
+      document.getElementById('refund-order-label').textContent = `Pesanan ${ord.id} • Total ${formatRupiah(ord.total)}`;
+      document.getElementById('refund-note').value = '';
+      document.getElementById('refund-modal').classList.remove('hidden');
+    }
+    function closeRefundModal() { state.activeRefundIndex = null; document.getElementById('refund-modal').classList.add('hidden'); }
+    function submitRefund(e) {
+      e.preventDefault();
+      const idx = state.activeRefundIndex; if (idx === null || !state.orders[idx]) return;
+      const reason = document.getElementById('refund-reason').value;
+      const note = document.getElementById('refund-note').value.trim();
+      state.orders[idx].refund = { status: 'Menunggu Review Admin', reason, note };
+      pushNotif('Pengajuan Refund Terkirim', `Pesanan ${state.orders[idx].id} (${reason}) sedang ditinjau admin.`);
+      closeRefundModal(); render(); showToast('Pengajuan pengembalian dana dikirim!');
+    }
+
+    function openRatingModal(idx) {
+      const ord = state.orders[idx]; if (!ord) return;
+      state.activeRatingIndex = idx;
+      state.tempRatingStars = ord.ratingData ? ord.ratingData.stars : 5;
+      document.getElementById('rating-order-label').textContent = `Pesanan ${ord.id}`;
+      document.getElementById('rating-comment').value = ord.ratingData ? ord.ratingData.comment : '';
+      renderRatingStarsPicker();
+      document.getElementById('rating-modal').classList.remove('hidden');
+    }
+    function closeRatingModal() { state.activeRatingIndex = null; document.getElementById('rating-modal').classList.add('hidden'); }
+    function setRatingStar(n) { state.tempRatingStars = n; renderRatingStarsPicker(); }
+    function renderRatingStarsPicker() {
+      const labels = ['', 'Buruk', 'Kurang', 'Cukup', 'Bagus', 'Sangat Puas!'];
+      document.getElementById('rating-stars-picker').innerHTML = [1,2,3,4,5].map((n) => `<button type="button" onclick="setRatingStar(${n})" class="text-3xl ${n <= state.tempRatingStars ? 'text-[#ffa000]' : 'text-gray-300'}">★</button>`).join('');
+      document.getElementById('rating-stars-text').textContent = `${state.tempRatingStars}/5 — ${labels[state.tempRatingStars]}`;
+    }
+    function confirmRating() {
+      const idx = state.activeRatingIndex; if (idx === null || !state.orders[idx]) return;
+      const comment = document.getElementById('rating-comment').value.trim();
+      state.orders[idx].ratingData = { stars: state.tempRatingStars, comment: comment || 'Telur segar dan pengiriman cepat!', confirmed: true };
+      pushNotif('Rating Terkonfirmasi', `Anda memberi rating ${state.tempRatingStars}★ untuk pesanan ${state.orders[idx].id}.`);
+      closeRatingModal(); render(); showToast(`Rating ${state.tempRatingStars}★ dikonfirmasi!`);
+    }
+
+    // Auth & Checkout
+    function navigate(page) {
+      if (!state.isAuthenticated && ['home','shop','cart','user'].includes(page)) {
+        state.currentPage = 'login'; state.loginError = 'Silakan daftar & verifikasi OTP email terlebih dahulu.';
+        saveState(); render(); return;
+      }
+      state.loginError = ''; state.registerError = ''; state.otpError = ''; state.currentPage = page;
+      saveState(); render();
+    }
+    function generateOtpCode() { return String(Math.floor(100000 + Math.random() * 900000)); }
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = (document.getElementById('login-email')?.value || '').trim().toLowerCase();
+      const password = document.getElementById('login-password')?.value || '';
+      const matched = state.registeredUsers.find((u) => u.email.toLowerCase() === email && u.password === password);
+      if (!matched) { state.loginError = 'Akun belum terdaftar atau kata sandi salah.'; saveState(); render(); return; }
+      state.isAuthenticated = true; state.user = { ...matched }; saveState(); showToast(`Selamat datang, ${matched.name}!`); navigate('home');
+    }
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+      if (state.registeredUsers.some((u) => u.email.toLowerCase() === email)) { state.registerError = 'Email sudah terdaftar.'; saveState(); render(); return; }
+      const code = generateOtpCode();
+      state.pendingOtp = { name, email, phone, password, code, address: state.user.address };
+      state.currentPage = 'otp'; saveState(); showToast(`OTP ${code} dikirim ke ${email}`); render();
+    }
+    function resendOtp() { if (!state.pendingOtp) return; state.pendingOtp.code = generateOtpCode(); saveState(); showToast(`OTP baru ${state.pendingOtp.code}`); render(); }
+    function cancelOtp() { state.pendingOtp = null; state.currentPage = 'register'; saveState(); render(); }
+    function handleVerifyOtp(e) {
+      e.preventDefault();
+      const entered = (document.getElementById('otp-input')?.value || '').trim();
+      if (!state.pendingOtp || entered !== state.pendingOtp.code) { state.otpError = 'Kode OTP tidak sesuai.'; saveState(); render(); return; }
+      const acc = { ...state.pendingOtp }; delete acc.code;
+      state.registeredUsers.push(acc); state.user = { ...acc }; state.pendingOtp = null; state.isAuthenticated = true;
+      pushNotif('Akun Terverifikasi', `Email ${acc.email} berhasil diverifikasi OTP.`);
+      navigate('home');
+    }
+    function logout() { state.isAuthenticated = false; saveState(); navigate('login'); }
+    function handleSearch(val) { state.searchQuery = val; saveState(); render(); const el = document.getElementById('search-input'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+    function selectFilter(tab) { state.selectedFilter = tab; saveState(); render(); }
+
+    function addToCart(id) {
+      const p = EGG_PRODUCTS.find((x) => x.id === id); if (!p) return;
+      const ex = state.cart.find((c) => c.productId === id);
+      if (ex) ex.qty += 1; else state.cart.push({ productId: id, qty: 1 });
+      saveState(); updateBadges(); showToast(`${p.name} ditambahkan ke keranjang`);
+    }
+
+    function openDirectCheckout(id) { state.directCheckout = { productId: id, qty: 1 }; renderDirectCheckoutModal(); document.getElementById('direct-checkout-modal').classList.remove('hidden'); }
+    function closeDirectCheckoutModal() { state.directCheckout = null; document.getElementById('direct-checkout-modal').classList.add('hidden'); }
+    function changeDirectQty(d) { if (!state.directCheckout) return; state.directCheckout.qty = Math.max(1, state.directCheckout.qty + d); renderDirectCheckoutModal(); }
+    function changeShippingDirect(v) { state.selectedShipping = v; renderDirectCheckoutModal(); }
+    function changePaymentDirect(v) { state.selectedPayment = v; renderDirectCheckoutModal(); }
+    function selectBankVADirect(v) { state.selectedBankVA = v; renderDirectCheckoutModal(); }
+
+    function renderDirectCheckoutModal() {
+      if (!state.directCheckout) return;
+      const p = EGG_PRODUCTS.find((x) => x.id === state.directCheckout.productId); if (!p) return;
+      const qty = state.directCheckout.qty;
+      const sh = SHIPPING_METHODS.find((s) => s.id === state.selectedShipping) || SHIPPING_METHODS[0];
+      const total = p.price * qty + sh.cost;
+      document.getElementById('direct-checkout-content').innerHTML = `
+        <div class="flex justify-between mb-3"><div><span class="bg-[#fff3e0] text-[#e67e00] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Checkout 1 Barang</span><h3 class="text-lg font-extrabold mt-1">${escapeHtml(p.name)}</h3></div><button onclick="closeDirectCheckoutModal()" class="text-xl font-bold text-gray-400">&times;</button></div>
+        <div class="bg-[#f8faf6] border rounded-2xl p-3 flex items-center gap-3 mb-3"><div class="w-16 h-16 shrink-0">${eggPhotoCardHTML(p)}</div><div class="flex-1"><div class="text-xs text-gray-600">${formatRupiah(p.price)} / ${escapeHtml(p.unit)}</div><div class="flex items-center gap-2 mt-1"><button onclick="changeDirectQty(-1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">-</button><span class="text-xs font-extrabold">${qty}</span><button onclick="changeDirectQty(1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">+</button></div></div><div class="text-sm font-extrabold text-[#2e5214]">${formatRupiah(p.price * qty)}</div></div>
+        <select onchange="changeShippingDirect(this.value)" class="w-full border rounded-xl px-3 py-2 text-xs font-bold mb-2.5">${SHIPPING_METHODS.map((m) => `<option value="${m.id}" ${state.selectedShipping === m.id ? 'selected' : ''}>${escapeHtml(m.label)} (${m.cost === 0 ? 'Gratis' : formatRupiah(m.cost)})</option>`).join('')}</select>
+        <div class="grid grid-cols-3 gap-1.5">${PAYMENT_METHODS.map((pm) => `<button type="button" onclick="changePaymentDirect('${pm.id}')" class="py-2 rounded-xl text-[11px] font-extrabold border ${state.selectedPayment === pm.id ? 'bg-[#eef5e8] border-[#558b2f] text-[#2e5214]' : 'bg-white border-gray-200'}">${pm.id}</button>`).join('')}</div>
+        ${renderPaymentPanel(total, true)}
+        <div class="border-t mt-3 pt-3 flex items-center justify-between"><div><div class="text-[10px] text-gray-500">Total Bayar</div><div class="text-base font-extrabold text-[#2e5214]">${formatRupiah(total)}</div></div><button onclick="submitDirectCheckout()" class="bg-[#ff8c00] text-white font-extrabold text-xs px-5 py-3 rounded-xl shadow">Bayar Sekarang</button></div>
+      `;
+    }
+
+    function createCourierHistory(courierName, timeStr) {
+      return [
+        { title: 'Pesanan Diterima', detail: 'Order terkonfirmasi', time: timeStr },
+        { title: 'Dikemas Tray Anti-Pecah', detail: 'Telur disortir & dikemas aman', time: timeStr },
+        { title: 'Dijemput Kurir AJM', detail: courierName, time: timeStr }
+      ];
+    }
+
+    function submitDirectCheckout() {
+      if (!state.directCheckout) return;
+      const p = EGG_PRODUCTS.find((x) => x.id === state.directCheckout.productId); if (!p) return;
+      const qty = state.directCheckout.qty;
+      const sh = SHIPPING_METHODS.find((s) => s.id === state.selectedShipping) || SHIPPING_METHODS[0];
+      const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const id = 'AJM-' + String(state.orders.length + 1).padStart(3, '0');
+      state.orders.unshift({
+        id, trackingCode: 'AJM-RESI-' + Math.floor(100000 + Math.random() * 900000),
+        courierName: sh.courierName, courierStageIndex: 2,
+        courierHistory: createCourierHistory(sh.courierName, timeStr),
+        items: [{ name: p.name, qty, price: p.price }],
+        total: p.price * qty + sh.cost, address: state.user.address,
+        status: COURIER_STAGES[2].label, refund: null, ratingData: null
+      });
+      closeDirectCheckoutModal();
+      pushNotif('Pesanan Baru Dibuat', `${id} (${p.name} x${qty}) sedang disiapkan kurir.`);
+      navigate('user'); showToast('Pesanan dibuat! Cek status di Profil.');
+    }
+
+    function changeQty(i, d) { const it = state.cart[i]; if (!it) return; if (it.qty + d <= 0) state.cart.splice(i, 1); else it.qty += d; saveState(); render(); }
+    function removeCartItem(i) { state.cart.splice(i, 1); saveState(); render(); }
+    function changeShipping(v) { state.selectedShipping = v; saveState(); render(); }
+    function changePayment(v) { state.selectedPayment = v; saveState(); render(); }
+    function selectBankVA(v) { state.selectedBankVA = v; saveState(); render(); }
+
+    function checkoutCart() {
+      if (!state.cart.length) return;
+      const items = state.cart.map((c) => { const p = EGG_PRODUCTS.find((x) => x.id === c.productId); return p ? { name: p.name, qty: c.qty, price: p.price } : null; }).filter(Boolean);
+      const sh = SHIPPING_METHODS.find((s) => s.id === state.selectedShipping) || SHIPPING_METHODS[0];
+      const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const id = 'AJM-' + String(state.orders.length + 1).padStart(3, '0');
+      state.orders.unshift({
+        id, trackingCode: 'AJM-RESI-' + Math.floor(100000 + Math.random() * 900000),
+        courierName: sh.courierName, courierStageIndex: 2,
+        courierHistory: createCourierHistory(sh.courierName, timeStr),
+        items, total: items.reduce((s, x) => s + x.price * x.qty, 0) + sh.cost,
+        address: state.user.address, status: COURIER_STAGES[2].label, refund: null, ratingData: null
+      });
+      state.cart = [];
+      pushNotif('Pesanan Baru Dibuat', `${id} berhasil dibuat. Pantau kurir di Profil.`);
+      navigate('user'); showToast('Pesanan dibuat! Cek status di Profil.');
+    }
+
+    function advanceCourierStage(idx) {
+      const ord = state.orders[idx]; if (!ord || ord.courierStageIndex >= COURIER_STAGES.length - 1) return;
+      ord.courierStageIndex += 1;
+      const st = COURIER_STAGES[ord.courierStageIndex];
+      const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      ord.status = st.label;
+      ord.courierHistory.unshift({ title: st.label, detail: st.note, time: timeStr });
+      pushNotif('Update Status Kurir', `${ord.id}: ${st.label}`);
+      render(); showToast(`Status kurir: ${st.label}`);
+    }
+
+    function openProductModal(id) {
+      const p = EGG_PRODUCTS.find((x) => x.id === id); if (!p) return;
+      document.getElementById('product-modal-content').innerHTML = `
+        <div class="flex justify-between mb-3"><div><h3 class="text-xl font-extrabold">${escapeHtml(p.name)}</h3><p class="text-xs text-gray-500">${escapeHtml(p.subtitle)}</p></div><button onclick="closeProductModal()" class="text-xl font-bold text-gray-400">&times;</button></div>
+        <div class="w-40 mx-auto my-2">${eggPhotoCardHTML(p)}</div>
+        <p class="text-xs text-gray-600 my-3">${escapeHtml(p.desc)}</p>
+        <div class="grid grid-cols-12 gap-2.5"><button onclick="addToCart('${p.id}'); closeProductModal();" class="col-span-5 py-3 rounded-xl bg-[#eef5e8] text-[#2e5214] font-extrabold text-xs">+ Keranjang</button><button onclick="closeProductModal(); openDirectCheckout('${p.id}');" class="col-span-7 py-3 rounded-xl bg-[#ff8c00] text-white font-extrabold text-xs shadow">Checkout (${formatRupiah(p.price)})</button></div>
+      `;
+      document.getElementById('product-modal').classList.remove('hidden');
+    }
+    function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+    function openAddressModal() { document.getElementById('address-input').value = state.user.address; document.getElementById('address-modal').classList.remove('hidden'); }
+    function pickPresetAddress(a) { document.getElementById('address-input').value = a; }
+    function closeAddressModal() { document.getElementById('address-modal').classList.add('hidden'); }
+    function saveAddress() { state.user.address = document.getElementById('address-input').value.trim() || state.user.address; saveState(); closeAddressModal(); render(); if (state.directCheckout) renderDirectCheckoutModal(); }
+    function editProfileField(k, l) { if (k === 'address') return openAddressModal(); const v = prompt(`Ubah ${l}:`, state.user[k]); if (v && v.trim()) { state.user[k] = v.trim(); saveState(); render(); } }
+
+    function updateBadges() {
+      const cartTotal = state.cart.reduce((s, x) => s + x.qty, 0);
+      const cartBadge = document.getElementById('cart-badge-top');
+      if (cartBadge) { cartBadge.textContent = cartTotal; cartBadge.classList.toggle('hidden', cartTotal === 0); }
+      const unread = state.notifications.filter((n) => !n.read).length;
+      const notifBadge = document.getElementById('notif-badge-bottom');
+      if (notifBadge) { notifBadge.textContent = unread; notifBadge.classList.toggle('hidden', unread === 0); }
+    }
+
+    function updateNavActive() {
+      const showNav = state.isAuthenticated && ['home','shop','cart','user'].includes(state.currentPage);
+      document.getElementById('bottom-nav').classList.toggle('hidden', !showNav);
+      document.getElementById('top-right-dock').classList.toggle('hidden', !showNav);
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === state.currentPage;
+        btn.classList.toggle('text-[#ff8c00]', active);
+      });
+    }
+
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/'/g,'&#39;'); }
+
+    function render() {
+      const c = document.getElementById('page-container');
+      if (!state.isAuthenticated && !['register','otp'].includes(state.currentPage)) state.currentPage = 'login';
+      const map = { register: renderRegister, otp: renderOtpPage, home: renderHome, shop: renderShop, cart: renderCart, user: renderUser, login: renderLogin };
+      c.innerHTML = (map[state.currentPage] || renderLogin)();
+      updateNavActive(); updateBadges();
+    }
+
+    render();
+  </script>
+</body>
+</html>
