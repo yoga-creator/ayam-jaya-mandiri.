@@ -16,97 +16,60 @@
 <body class="min-h-screen flex justify-center items-stretch md:py-6 md:px-4">
   <div id="app" class="w-full max-w-[480px] md:max-w-5xl min-h-screen md:min-h-[820px] bg-white md:rounded-[32px] md:shadow-2xl md:border md:border-gray-200 overflow-hidden flex flex-col">
 
-    <!-- Toast -->
     <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#254911] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
       <span id="toast-text">Berhasil</span>
     </div>
 
-    <!-- AUTH WRAPPER (Login & Daftar Akun ala Prototype Awal) -->
+    <!-- Konsep Awal: Kartu Login & Daftar Akun -->
     <div id="auth-shell" class="flex-1 flex items-center justify-center p-5 bg-[#f4f8f0]">
       <div class="w-full max-w-sm bg-white border border-[#d8e6cc] rounded-3xl p-6 shadow-lg space-y-5">
-
-        <!-- Logo Badge -->
         <div class="flex flex-col items-center text-center">
-          <div class="w-24 h-24 rounded-2xl border-2 border-[#689f38] bg-[#fafcf8] flex flex-col items-center justify-center p-2 shadow-sm">
-            <div class="w-11 h-11 rounded-full bg-[#ff8c00]/15 border border-[#689f38] flex items-center justify-center text-[#254911] font-extrabold text-sm">
-              AJM
+          <div class="w-24 h-24 rounded-2xl border-2 border-[#689f38] bg-[#fafcf8] flex flex-col items-center justify-center p-2 shadow-sm overflow-hidden">
+            <img id="auth-logo" src="./logo-ajm.png" alt="Ayam Jaya Mandiri" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('auth-logo-fallback').classList.remove('hidden');" />
+            <div id="auth-logo-fallback" class="hidden flex-col items-center justify-center">
+              <div class="w-11 h-11 rounded-full bg-[#ff8c00]/15 border border-[#689f38] flex items-center justify-center text-[#254911] font-extrabold text-sm">AJM</div>
+              <div class="text-[8px] font-extrabold text-[#254911] leading-tight mt-1 uppercase">Ayam Jaya Mandiri</div>
             </div>
-            <div class="text-[8px] font-extrabold text-[#254911] leading-tight mt-1 uppercase">Ayam Jaya Mandiri</div>
           </div>
         </div>
 
-        <!-- 1. LOGIN PAGE -->
         <section id="view-login" class="space-y-4">
           <div>
             <h1 class="text-lg font-extrabold tracking-wide text-[#1f2937] uppercase">Login Page</h1>
-            <p class="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
-              Pengguna wajib mendaftar akun &amp; verifikasi OTP email terlebih dahulu.
-            </p>
+            <p class="text-[11px] text-gray-500 mt-0.5 leading-relaxed">Pengguna wajib mendaftar akun &amp; verifikasi OTP email terlebih dahulu.</p>
           </div>
-
           <form id="login-form" class="space-y-3">
             <div>
               <label for="login-email" class="block text-[10px] font-extrabold uppercase tracking-wider text-gray-700 mb-1">Email Pelanggan</label>
-              <input
-                id="login-email"
-                type="email"
-                required
-                placeholder="Masukkan email terdaftar"
-                class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#558b2f]"
-              />
+              <input id="login-email" type="email" required placeholder="Masukkan email terdaftar" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#558b2f]" />
             </div>
-
             <div>
               <label for="login-password" class="block text-[10px] font-extrabold uppercase tracking-wider text-gray-700 mb-1">Kata Sandi</label>
               <div class="relative flex items-center">
-                <input
-                  id="login-password"
-                  type="password"
-                  required
-                  placeholder="Masukkan kata sandi"
-                  class="w-full border border-gray-300 rounded-xl pl-3.5 pr-10 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#558b2f]"
-                />
+                <input id="login-password" type="password" required placeholder="Masukkan kata sandi" class="w-full border border-gray-300 rounded-xl pl-3.5 pr-10 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#558b2f]" />
                 <button type="button" data-eye="login-password" aria-label="Lihat kata sandi" class="eye-btn absolute right-2.5 p-1 text-gray-500 hover:text-[#254911]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" /><circle cx="12" cy="12" r="3" /></svg>
                 </button>
               </div>
             </div>
-
             <p id="login-error" class="hidden text-[11px] font-bold text-red-600"></p>
-
             <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <button type="submit" class="py-2.5 rounded-xl bg-[#254911] hover:bg-[#1c380c] text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
-                <span>MASUK</span>
-                <span>&rarr;</span>
-              </button>
-              <button type="button" id="btn-go-register" class="py-2.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-white text-xs font-extrabold">
-                DAFTAR
-              </button>
+              <button type="submit" class="py-2.5 rounded-xl bg-[#254911] hover:bg-[#1c380c] text-white text-xs font-extrabold flex items-center justify-center gap-1.5"><span>MASUK</span><span>&rarr;</span></button>
+              <button type="button" id="btn-go-register" class="py-2.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-white text-xs font-extrabold">DAFTAR</button>
             </div>
           </form>
-
           <div class="bg-[#f7faf4] border border-[#dce8d2] rounded-2xl p-3 text-center space-y-0.5">
-            <div class="text-[11px] font-bold text-[#254911]">Ayam Jaya Mandiri &bull; Panen Telur Segar Setiap Pagi</div>
+            <div id="auth-store-name" class="text-[11px] font-bold text-[#254911]">Ayam Jaya Mandiri &bull; Panen Telur Segar Setiap Pagi</div>
             <div class="text-[10px] text-gray-500">Belum punya akun? Klik <strong>DAFTAR</strong> lalu verifikasi kode OTP email.</div>
           </div>
-
-          <div class="text-center">
-            <a href="./admin.html" class="text-[11px] font-bold text-[#558b2f] underline">Masuk Panel Admin</a>
-          </div>
+          <div class="text-center"><a href="./admin.html" class="text-[11px] font-bold text-[#558b2f] underline">Masuk Panel Admin</a></div>
         </section>
 
-        <!-- 2. DAFTAR AKUN + OTP -->
         <section id="view-register" class="hidden space-y-3.5">
           <div>
             <h2 class="text-lg font-extrabold tracking-wide text-[#1f2937] uppercase">Daftar Akun</h2>
-            <p class="text-[11px] text-gray-500 mt-0.5 leading-relaxed">
-              Kami akan mengirimkan kode OTP ke email Anda untuk konfirmasi pendaftaran.
-            </p>
+            <p class="text-[11px] text-gray-500 mt-0.5 leading-relaxed">Kami akan mengirimkan kode OTP ke email Anda untuk konfirmasi pendaftaran.</p>
           </div>
-
           <form id="register-form" class="space-y-2.5">
             <input id="reg-name" type="text" required placeholder="NAMA LENGKAP" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs font-medium" />
             <input id="reg-email" type="email" required placeholder="E-MAIL (TUJUAN OTP)" class="w-full border border-gray-300 rounded-xl px-3.5 py-2 text-xs font-medium" />
@@ -114,40 +77,27 @@
             <div class="relative flex items-center">
               <input id="reg-password" type="password" minlength="4" required placeholder="PASSWORD (MIN. 4 KARAKTER)" class="w-full border border-gray-300 rounded-xl pl-3.5 pr-10 py-2 text-xs font-medium" />
               <button type="button" data-eye="reg-password" aria-label="Lihat password" class="eye-btn absolute right-2.5 p-1 text-gray-500 hover:text-[#254911]">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" /><circle cx="12" cy="12" r="3" /></svg>
               </button>
             </div>
-
             <div id="otp-box" class="hidden bg-[#f4f8f0] border border-[#cde0bd] rounded-2xl p-3 space-y-2">
-              <div class="text-[11px] font-bold text-[#254911]">
-                OTP simulasi dikirim: <span id="otp-preview" class="font-extrabold underline"></span>
-              </div>
+              <div class="text-[11px] font-bold text-[#254911]">OTP simulasi dikirim: <span id="otp-preview" class="font-extrabold underline"></span></div>
               <div class="flex gap-2">
                 <input id="otp-input" type="text" maxlength="6" inputmode="numeric" placeholder="Masukkan 6 digit OTP" class="flex-1 border rounded-xl px-3 py-1.5 text-xs bg-white font-bold" />
                 <button type="button" id="btn-verify-otp" class="px-3 py-1.5 rounded-xl bg-[#254911] text-white text-[11px] font-extrabold">Verifikasi</button>
               </div>
             </div>
-
             <p id="reg-error" class="hidden text-[11px] font-bold text-red-600"></p>
-
             <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <button type="submit" class="py-2.5 rounded-xl bg-[#254911] hover:bg-[#1c380c] text-white text-[11px] font-extrabold uppercase">
-                Kirim OTP Email
-              </button>
-              <button type="button" id="btn-back-login" class="py-2.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-white text-[11px] font-extrabold uppercase">
-                Kembali
-              </button>
+              <button type="submit" class="py-2.5 rounded-xl bg-[#254911] hover:bg-[#1c380c] text-white text-[11px] font-extrabold uppercase">Kirim OTP Email</button>
+              <button type="button" id="btn-back-login" class="py-2.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-white text-[11px] font-extrabold uppercase">Kembali</button>
             </div>
           </form>
         </section>
-
       </div>
     </div>
 
-    <!-- KATALOG / APLIKASI PENJUALAN -->
+    <!-- Katalog Terhubung Admin -->
     <div id="shop-shell" class="hidden flex-1 flex flex-col min-h-0">
       <header class="bg-[#254911] text-white px-4 md:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
@@ -158,9 +108,7 @@
         <div class="flex items-center gap-2 shrink-0">
           <span id="user-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-xl bg-white/10 text-[11px] font-bold"></span>
           <a href="./admin.html" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-extrabold">Admin</a>
-          <button type="button" data-tab="cart" class="nav-jump px-3 py-1.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-[11px] font-extrabold">
-            Keranjang (<span id="cart-count">0</span>)
-          </button>
+          <button type="button" data-tab="cart" class="nav-jump px-3 py-1.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-[11px] font-extrabold">Keranjang (<span id="cart-count">0</span>)</button>
           <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-extrabold">Keluar</button>
         </div>
       </header>
@@ -183,6 +131,13 @@
     const USERS_KEY = 'ajm_users_v1';
     const SESSION_KEY = 'ajm_user_session_v1';
 
+    const ORDER_BUCKETS = [
+      { key: 'unpaid', label: 'Belum Bayar' },
+      { key: 'packing', label: 'Dikemas' },
+      { key: 'shipping', label: 'Dikirim' },
+      { key: 'review', label: 'Beri Penilaian' }
+    ];
+
     const DEFAULT_PRODUCTS = [
       { id: 'telur-a', name: 'Telur A', subtitle: 'Ayam negeri · Premium · 1 kg', tags: ['Semua', 'Ayam', 'Premium'], price: 30000, stock: 80, unit: '1 kg', rating: 5, photo: '', desc: 'Grade A segar, cocok untuk kebutuhan harian & usaha.' },
       { id: 'telur-b', name: 'Telur B', subtitle: 'Ayam negeri · Standard · 1 kg', tags: ['Semua', 'Ayam'], price: 26000, stock: 120, unit: '1 kg', rating: 4, photo: '', desc: 'Pilihan ekonomis untuk stok rumah tangga.' },
@@ -193,6 +148,8 @@
     let activeTab = 'catalog';
     let selectedTag = 'Semua';
     let searchQuery = '';
+    let activeOrderBucket = 'all';
+    let expandedOrderId = '';
     let pendingOtp = null;
     let db = loadDB();
 
@@ -203,6 +160,7 @@
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         return {
           ...raw,
+          catalogBanner: typeof raw.catalogBanner === 'string' ? raw.catalogBanner : '',
           products: Array.isArray(raw.products) && raw.products.length ? raw.products : cloneProducts(),
           cart: Array.isArray(raw.cart) ? raw.cart : [],
           orders: Array.isArray(raw.orders) ? raw.orders : [],
@@ -211,7 +169,7 @@
           storeInfo: raw.storeInfo || { name: 'Ayam Jaya Mandiri', phone: '0812-0000-0000', promo: 'Panen Telur Segar Setiap Pagi' }
         };
       } catch {
-        return { products: cloneProducts(), cart: [], orders: [], chatMessages: [], notifications: [], storeInfo: { name: 'Ayam Jaya Mandiri', phone: '', promo: '' } };
+        return { catalogBanner: '', products: cloneProducts(), cart: [], orders: [], chatMessages: [], notifications: [], storeInfo: { name: 'Ayam Jaya Mandiri', phone: '', promo: '' } };
       }
     }
 
@@ -219,6 +177,7 @@
     function loadUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch { return []; } }
     function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
     function getSession() { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } }
+    function getBuyerKey(session) { return String(session?.email || '').trim().toLowerCase(); }
 
     function fmt(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
     function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -228,6 +187,13 @@
       el.classList.remove('opacity-0', 'pointer-events-none');
       clearTimeout(window.__t);
       window.__t = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2200);
+    }
+
+    function mapStageToBucket(status) {
+      if (status === 'Menunggu Pembayaran') return 'unpaid';
+      if (status === 'Pesanan Diterima' || status === 'Dikemas Tray Anti-Pecah') return 'packing';
+      if (status === 'Dijemput Kurir AJM' || status === 'Dalam Perjalanan ke Alamat') return 'shipping';
+      return 'review';
     }
 
     function switchAuthView(mode) {
@@ -240,6 +206,8 @@
       const loggedIn = Boolean(session && session.email);
       document.getElementById('auth-shell').classList.toggle('hidden', loggedIn);
       document.getElementById('shop-shell').classList.toggle('hidden', !loggedIn);
+      const storeName = db.storeInfo?.name || 'Ayam Jaya Mandiri';
+      document.getElementById('auth-store-name').textContent = `${storeName} • ${db.storeInfo?.promo || 'Panen Telur Segar Setiap Pagi'}`;
       if (loggedIn) {
         document.getElementById('user-badge').textContent = session.name || session.email;
         render();
@@ -273,8 +241,7 @@
       const password = document.getElementById('reg-password').value;
       const errEl = document.getElementById('reg-error');
 
-      const users = loadUsers();
-      if (users.some(u => u.email === email)) {
+      if (loadUsers().some(u => u.email === email)) {
         errEl.textContent = 'Email sudah terdaftar. Silakan masuk.';
         errEl.classList.remove('hidden');
         return;
@@ -362,6 +329,11 @@
         return matchTag && matchQ;
       });
       return `
+        ${db.catalogBanner ? `
+          <div class="h-36 md:h-48 rounded-2xl border border-[#dce8d2] overflow-hidden bg-[#f4f8f0]">
+            <img src="${esc(db.catalogBanner)}" alt="Banner Katalog" class="w-full h-full object-cover" />
+          </div>
+        ` : ''}
         <div class="space-y-3">
           <input id="search-input" value="${esc(searchQuery)}" placeholder="Cari telur..." class="w-full border rounded-2xl px-4 py-2.5 text-xs bg-[#f7faf5]" />
           <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -423,29 +395,104 @@
     }
 
     function renderOrders() {
-      if (!db.orders.length) return `<div class="border rounded-2xl p-8 text-center text-xs text-gray-500">Belum ada pesanan.</div>`;
-      return db.orders.map((o, i) => `
-        <div class="border rounded-2xl p-4 bg-[#fafcf8] space-y-2">
-          <div class="flex justify-between text-xs font-extrabold">
-            <span>${esc(o.id)} · ${esc(o.trackingCode || '-')}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#e3f2d5] text-[#2e5214]">${esc(o.status)}</span>
+      const counts = { unpaid: 0, packing: 0, shipping: 0, review: 0 };
+      db.orders.forEach(o => {
+        const b = mapStageToBucket(o.status);
+        counts[b] = (counts[b] || 0) + 1;
+      });
+
+      const list = db.orders
+        .map((o, idx) => ({ o, idx }))
+        .filter(({ o }) => activeOrderBucket === 'all' || mapStageToBucket(o.status) === activeOrderBucket);
+
+      return `
+        <div class="bg-white border border-[#dce8d2] rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-[#254911]">Pesanan Saya</h2>
+            <button type="button" data-action="bucket" data-bucket="all" class="text-[11px] font-extrabold text-[#558b2f]">
+              Lihat Riwayat Pesanan (${db.orders.length}) &rsaquo;
+            </button>
           </div>
-          <div class="text-xs text-gray-600">Total: <strong>${fmt(o.total)}</strong> · ${esc(o.createdAt || '')}</div>
-          ${o.refund
-            ? `<div class="text-[11px] font-extrabold text-red-700">Status Refund: ${esc(o.refund.status)}</div>`
-            : `<button type="button" data-action="refund" data-idx="${i}" class="px-3 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-extrabold">Ajukan Refund</button>`
-          }
+          <div class="grid grid-cols-4 gap-2 text-center">
+            ${ORDER_BUCKETS.map(b => {
+              const on = activeOrderBucket === b.key;
+              const n = counts[b.key] || 0;
+              return `
+                <button type="button" data-action="bucket" data-bucket="${b.key}" class="relative flex flex-col items-center gap-1 p-2 rounded-2xl border ${on ? 'bg-[#f4f8f0] border-[#558b2f]' : 'bg-white border-gray-100'}">
+                  <span class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl ${on ? 'bg-[#254911] text-white' : 'bg-[#eef5e8] text-[#254911]'} text-xs font-extrabold">
+                    ${b.label[0]}
+                    ${n > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ff8c00] text-white text-[10px] font-extrabold flex items-center justify-center">${n}</span>` : ''}
+                  </span>
+                  <span class="text-[10px] font-extrabold text-gray-800 leading-tight">${b.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
         </div>
-      `).join('');
+
+        ${!list.length ? `<div class="border rounded-2xl p-8 text-center text-xs text-gray-500">Belum ada pesanan pada status ini.</div>` : list.map(({ o, idx }) => {
+          const history = Array.isArray(o.history) && o.history.length
+            ? o.history
+            : [{ status: o.status, note: o.courierName || 'Kurir AJM', time: o.createdAt || 'Baru saja' }];
+          const isOpen = expandedOrderId === o.id;
+          const bucket = mapStageToBucket(o.status);
+
+          return `
+            <div class="border rounded-2xl p-4 bg-[#fafcf8] space-y-2.5">
+              <div class="flex flex-wrap justify-between gap-2 text-xs font-extrabold">
+                <span>${esc(o.id)} &middot; ${esc(o.trackingCode || '-')}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#e3f2d5] text-[#2e5214]">${esc(o.status)}</span>
+              </div>
+              <div class="text-xs text-gray-600">${esc(o.courierName || 'Kurir AJM')} &middot; Total: <strong>${fmt(o.total)}</strong></div>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-action="toggle-track" data-id="${esc(o.id)}" class="px-3 py-1.5 rounded-xl bg-[#eef5e8] text-[#254911] text-[11px] font-extrabold">
+                  ${isOpen ? 'Tutup Perjalanan Kurir' : 'Lacak Perjalanan Kurir'}
+                </button>
+                ${bucket === 'unpaid' ? `<button type="button" data-action="pay-order" data-idx="${idx}" class="px-3 py-1.5 rounded-xl bg-[#254911] text-white text-[11px] font-extrabold">Konfirmasi Bayar</button>` : ''}
+                ${bucket === 'shipping' ? `<button type="button" data-action="complete-order" data-idx="${idx}" class="px-3 py-1.5 rounded-xl bg-[#558b2f] text-white text-[11px] font-extrabold">Pesanan Diterima</button>` : ''}
+                ${o.refund
+                  ? `<span class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-700 text-[11px] font-extrabold">Refund: ${esc(o.refund.status)}</span>`
+                  : `<button type="button" data-action="refund" data-idx="${idx}" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 text-[11px] font-extrabold">Ajukan Refund</button>`
+                }
+              </div>
+
+              ${isOpen ? `
+                <div class="mt-2 bg-white border border-[#dce8d2] rounded-2xl p-3.5 space-y-2">
+                  <div class="text-[11px] font-extrabold text-[#254911]">Perjalanan Kurir</div>
+                  <ol class="relative border-l-2 border-[#689f38] ml-2 space-y-2.5 pl-4">
+                    ${history.map((h, hIdx) => `
+                      <li class="relative">
+                        <span class="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full ${hIdx === 0 ? 'bg-[#ff8c00]' : 'bg-[#558b2f]'}"></span>
+                        <div class="text-xs font-extrabold text-gray-900">${esc(h.status)}</div>
+                        <div class="text-[11px] text-gray-600">${esc(h.note || '')}</div>
+                        <div class="text-[10px] text-gray-400">${esc(h.time || '')}</div>
+                      </li>
+                    `).join('')}
+                  </ol>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}`;
     }
 
     function renderChat() {
+      const buyer = getSession();
+      const buyerKey = getBuyerKey(buyer);
+      const thread = db.chatMessages.filter(m => {
+        if (m.sender === 'buyer') return String(m.buyerEmail || '').toLowerCase() === buyerKey;
+        if (m.sender === 'admin') return !m.targetEmail || String(m.targetEmail).toLowerCase() === buyerKey;
+        return false;
+      });
+
       return `
         <div class="border rounded-2xl p-4 flex flex-col h-96">
           <div class="text-sm font-extrabold mb-2">Chat Admin (${esc(db.storeInfo?.phone || '-')})</div>
           <div class="flex-1 overflow-y-auto space-y-2 bg-[#f4f8f0] p-3 rounded-xl text-xs">
-            ${db.chatMessages.length ? db.chatMessages.map(m => `
+            ${thread.length ? thread.map(m => `
               <div class="p-2 rounded-xl ${m.sender === 'buyer' ? 'bg-[#254911] text-white ml-8' : 'bg-white border mr-8'}">
+                <div class="text-[10px] font-bold opacity-75">${m.sender === 'buyer' ? esc(m.senderName || 'Pelanggan') : 'Admin'}</div>
                 <div>${esc(m.text)}</div>
                 <div class="text-[10px] opacity-75 mt-0.5">${esc(m.time || '')}</div>
               </div>
@@ -478,7 +525,11 @@
       if (!btn) return;
       const action = btn.dataset.action;
       if (action === 'tag') { selectedTag = btn.dataset.tag; render(); }
-      else if (action === 'add-cart') {
+      else if (action === 'bucket') { activeOrderBucket = btn.dataset.bucket; render(); }
+      else if (action === 'toggle-track') {
+        expandedOrderId = expandedOrderId === btn.dataset.id ? '' : btn.dataset.id;
+        render();
+      } else if (action === 'add-cart') {
         const prod = db.products.find(p => p.id === btn.dataset.id);
         if (!prod || Number(prod.stock ?? 0) <= 0) return;
         const existing = db.cart.find(i => i.id === prod.id);
@@ -493,6 +544,7 @@
       } else if (action === 'checkout') {
         if (!db.cart.length) return;
         const buyer = getSession();
+        const now = new Date().toLocaleString('id-ID');
         const total = db.cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 0), 0);
         const id = 'AJM-' + Date.now().toString().slice(-5);
         db.orders.unshift({
@@ -502,11 +554,24 @@
           items: db.cart.map(i => ({ ...i })),
           total,
           status: 'Pesanan Diterima',
-          createdAt: new Date().toLocaleString('id-ID')
+          createdAt: now,
+          history: [{ status: 'Pesanan Diterima', note: 'Order masuk ke peternakan AJM', time: now }]
         });
         db.notifications.unshift({ id: 'n-' + Date.now(), title: 'Pesanan Baru', body: `${id} (${fmt(total)})`, time: 'Baru saja', read: false });
         db.cart = [];
-        saveDB(); activeTab = 'orders'; render(); toast('Pesanan dibuat');
+        saveDB(); activeTab = 'orders'; activeOrderBucket = 'packing'; expandedOrderId = id; render(); toast('Pesanan dibuat');
+      } else if (action === 'pay-order') {
+        const idx = Number(btn.dataset.idx);
+        const now = new Date().toLocaleString('id-ID');
+        db.orders[idx].status = 'Dikemas Tray Anti-Pecah';
+        db.orders[idx].history = [{ status: 'Dikemas Tray Anti-Pecah', note: 'Pembayaran dikonfirmasi, mulai dikemas', time: now }, ...(db.orders[idx].history || [])];
+        saveDB(); render(); toast('Pembayaran dikonfirmasi');
+      } else if (action === 'complete-order') {
+        const idx = Number(btn.dataset.idx);
+        const now = new Date().toLocaleString('id-ID');
+        db.orders[idx].status = 'Tiba di Tujuan';
+        db.orders[idx].history = [{ status: 'Tiba di Tujuan', note: 'Dikonfirmasi diterima pelanggan', time: now }, ...(db.orders[idx].history || [])];
+        saveDB(); render(); toast('Pesanan selesai');
       } else if (action === 'refund') {
         const idx = Number(btn.dataset.idx);
         db.orders[idx].refund = { status: 'Menunggu Review Admin', requestedAt: new Date().toLocaleString('id-ID') };
@@ -518,18 +583,36 @@
     document.getElementById('content').addEventListener('submit', (e) => {
       if (e.target.id !== 'buyer-chat-form') return;
       e.preventDefault();
+      const buyer = getSession();
+      const buyerEmail = getBuyerKey(buyer);
       const input = document.getElementById('buyer-chat-input');
       const text = input.value.trim();
       if (!text) return;
       const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      db.chatMessages.push({ sender: 'buyer', text, time });
-      db.notifications.unshift({ id: 'n-' + Date.now(), title: 'Pesan Pelanggan', body: text, time, read: false });
+      db.chatMessages.push({
+        sender: 'buyer',
+        buyerEmail,
+        senderName: buyer?.name || buyerEmail || 'Pelanggan',
+        text,
+        time
+      });
+      db.notifications.unshift({
+        id: 'n-' + Date.now(),
+        title: 'Pesan Pelanggan',
+        body: `${buyer?.name || buyerEmail}: ${text}`,
+        time,
+        read: false
+      });
       input.value = '';
       saveDB(); render();
     });
 
     window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY && getSession()) { render(); toast('Katalog diperbarui'); }
+      if (e.key === STORAGE_KEY) {
+        db = loadDB();
+        syncShell();
+        if (getSession()) toast('Data diperbarui');
+      }
     });
 
     syncShell();
