@@ -16,7 +16,7 @@
 <body class="min-h-screen flex justify-center items-stretch md:py-6 md:px-4">
   <div id="app" class="w-full max-w-[480px] md:max-w-5xl min-h-screen md:min-h-[820px] bg-white md:rounded-[32px] md:shadow-2xl md:border md:border-gray-200 overflow-hidden flex flex-col relative">
 
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#254911] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-[#254911] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
       <span id="toast-text">Berhasil</span>
     </div>
 
@@ -127,22 +127,34 @@
           </div>
           <div id="notif-list" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
         </div>
+      </header>
 
-        <div id="msg-panel" class="hidden absolute right-4 md:right-6 top-[68px] w-[340px] max-w-[calc(100vw-2rem)] bg-white text-gray-900 border border-gray-200 rounded-2xl shadow-2xl p-3.5 z-50 space-y-2.5">
-          <div class="flex items-center justify-between border-b pb-2">
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-back-senders" class="hidden text-[11px] font-extrabold text-[#558b2f] hover:underline">&larr; Semua</button>
-              <span id="msg-panel-title" class="text-xs font-extrabold text-[#254911]">Pesan Masuk</span>
+      <!-- Halaman Pesan Full Layar -->
+      <section id="msg-fullscreen" class="hidden fixed inset-0 z-50 bg-[#f4f8f0] flex flex-col">
+        <header class="bg-[#254911] text-white px-4 md:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" id="btn-back-senders" class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold shrink-0">
+              &larr; Daftar Akun
+            </button>
+            <div class="min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#cfe3bf]">Kotak Pesan</div>
+              <h2 id="msg-panel-title" class="text-base font-extrabold truncate">Semua Pengirim</h2>
             </div>
-            <button type="button" id="clear-msg-history" class="text-[11px] font-bold text-red-600 hover:underline">Bersihkan</button>
           </div>
-          <div id="msg-list" class="max-h-64 overflow-y-auto space-y-2 text-xs bg-[#f4f8f0] p-2.5 rounded-xl"></div>
-          <form id="quick-msg-form" class="hidden flex gap-1.5">
-            <input id="quick-msg-input" required placeholder="Balas akun ini..." class="flex-1 border rounded-xl px-2.5 py-1.5 text-xs" />
-            <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#ff8c00] text-white text-xs font-extrabold">Kirim</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="clear-msg-history" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">Bersihkan</button>
+            <button type="button" id="btn-close-msg" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold">Tutup</button>
+          </div>
+        </header>
+
+        <div class="flex-1 w-full max-w-4xl mx-auto flex flex-col min-h-0 p-4 md:p-6 gap-3">
+          <div id="msg-list" class="flex-1 overflow-y-auto space-y-2.5 text-xs bg-white border border-[#dce8d2] rounded-2xl p-3.5 md:p-4"></div>
+          <form id="quick-msg-form" class="hidden flex gap-2 bg-white border border-[#dce8d2] rounded-2xl p-2.5 shrink-0">
+            <input id="quick-msg-input" required placeholder="Tulis balasan untuk akun ini..." class="flex-1 border rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#558b2f]" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-white text-xs font-extrabold">Kirim</button>
           </form>
         </div>
-      </header>
+      </section>
 
       <main id="content" class="flex-1 overflow-y-auto no-scrollbar p-4 md:p-6 pb-24 space-y-5"></main>
 
@@ -372,7 +384,7 @@
 
     function closePanels() {
       document.getElementById('notif-panel').classList.add('hidden');
-      document.getElementById('msg-panel').classList.add('hidden');
+      document.getElementById('msg-fullscreen').classList.add('hidden');
     }
 
     function syncTopbarBadges() {
@@ -439,10 +451,10 @@
 
       if (!threads.length) {
         activeChatBuyer = '';
-        titleEl.textContent = 'Pesan Masuk';
+        titleEl.textContent = 'Semua Pengirim';
         backBtn.classList.add('hidden');
         form.classList.add('hidden');
-        list.innerHTML = '<div class="text-gray-400 text-center py-6">Belum ada pesan masuk.</div>';
+        list.innerHTML = '<div class="text-gray-400 text-center py-12">Belum ada pesan masuk.</div>';
         return;
       }
 
@@ -450,16 +462,16 @@
         titleEl.textContent = `Semua Pengirim (${threads.length})`;
         backBtn.classList.add('hidden');
         form.classList.add('hidden');
-        list.innerHTML = threads.map(t => `
-          <button type="button" data-buyer-email="${esc(t.email)}" class="open-thread-btn w-full text-left p-2.5 rounded-xl bg-white border border-[#dce8d2] hover:bg-[#eef5e8] transition space-y-0.5">
+        list.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">` + threads.map(t => `
+          <button type="button" data-buyer-email="${esc(t.email)}" class="open-thread-btn text-left p-3.5 rounded-2xl bg-[#fafcf8] border border-[#dce8d2] hover:bg-[#eef5e8] transition space-y-1">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-[#254911] truncate">${esc(t.name)}</span>
-              <span class="px-1.5 py-0.5 rounded-full bg-[#ff8c00] text-white text-[10px] font-extrabold">${t.buyerCount}</span>
+              <span class="font-extrabold text-sm text-[#254911] truncate">${esc(t.name)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#ff8c00] text-white text-[10px] font-extrabold">${t.buyerCount}</span>
             </div>
-            <div class="text-[10px] text-gray-500 truncate">${esc(t.email)}</div>
-            <div class="text-[11px] text-gray-700 truncate">${esc(t.lastText)}</div>
+            <div class="text-[11px] text-gray-500 truncate">${esc(t.email)}</div>
+            <div class="text-xs text-gray-700 truncate">${esc(t.lastText)}</div>
           </button>
-        `).join('');
+        `).join('') + `</div>`;
         return;
       }
 
@@ -470,14 +482,14 @@
         return;
       }
 
-      titleEl.textContent = current.name;
+      titleEl.textContent = `${current.name} (${current.email})`;
       backBtn.classList.remove('hidden');
       form.classList.remove('hidden');
-      list.innerHTML = current.messages.slice(-20).map(m => `
-        <div class="p-2 rounded-xl ${m.sender === 'admin' ? 'bg-[#254911] text-white ml-6' : 'bg-white border mr-6'}">
+      list.innerHTML = current.messages.slice(-40).map(m => `
+        <div class="p-3 rounded-2xl max-w-[85%] ${m.sender === 'admin' ? 'bg-[#254911] text-white ml-auto' : 'bg-[#f4f8f0] border border-[#dce8d2] mr-auto'}">
           <div class="text-[10px] font-bold opacity-75">${m.sender === 'admin' ? 'Admin' : esc(m.senderName || current.name)}</div>
-          <div>${esc(m.text)}</div>
-          <div class="text-[10px] opacity-75 mt-0.5">${esc(m.time || '')}</div>
+          <div class="text-xs mt-0.5">${esc(m.text)}</div>
+          <div class="text-[10px] opacity-75 mt-1">${esc(m.time || '')}</div>
         </div>
       `).join('');
     }
@@ -708,21 +720,23 @@
       e.stopPropagation();
       const panel = document.getElementById('notif-panel');
       const willOpen = panel.classList.contains('hidden');
-      closePanels();
-      if (willOpen) { renderNotifPanel(); panel.classList.remove('hidden'); }
+      document.getElementById('msg-fullscreen').classList.add('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      if (willOpen) renderNotifPanel();
     });
 
     document.getElementById('btn-msg').addEventListener('click', (e) => {
       e.stopPropagation();
-      const panel = document.getElementById('msg-panel');
-      const willOpen = panel.classList.contains('hidden');
-      closePanels();
-      if (willOpen) {
-        seenMsgCount = db.chatMessages.filter(m => m.sender === 'buyer').length;
-        syncTopbarBadges();
-        renderMsgPanel();
-        panel.classList.remove('hidden');
-      }
+      document.getElementById('notif-panel').classList.add('hidden');
+      activeChatBuyer = '';
+      seenMsgCount = db.chatMessages.filter(m => m.sender === 'buyer').length;
+      syncTopbarBadges();
+      renderMsgPanel();
+      document.getElementById('msg-fullscreen').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-msg').addEventListener('click', () => {
+      document.getElementById('msg-fullscreen').classList.add('hidden');
     });
 
     document.getElementById('btn-back-senders').addEventListener('click', () => {
@@ -769,7 +783,9 @@
     });
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#notif-panel, #msg-panel, #btn-notif, #btn-msg')) closePanels();
+      if (!e.target.closest('#notif-panel, #btn-notif')) {
+        document.getElementById('notif-panel').classList.add('hidden');
+      }
     });
 
     document.getElementById('close-prod-modal').addEventListener('click', closeProdModal);
@@ -925,7 +941,7 @@
 
       render();
       if (!document.getElementById('notif-panel').classList.contains('hidden')) renderNotifPanel();
-      if (!document.getElementById('msg-panel').classList.contains('hidden')) {
+      if (!document.getElementById('msg-fullscreen').classList.contains('hidden')) {
         seenMsgCount = db.chatMessages.filter(m => m.sender === 'buyer').length;
         syncTopbarBadges();
         renderMsgPanel();
