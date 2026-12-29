@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Ayam Jaya Mandiri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+    body { background: #eef2ea; margin: 0; color: #111827; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-stretch md:py-6 md:px-4">
+  <div id="app" class="w-full max-w-[480px] md:max-w-5xl min-h-screen md:min-h-[780px] bg-white md:rounded-[32px] md:shadow-2xl md:border md:border-gray-200 overflow-hidden flex flex-col">
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#254911] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+      <span id="toast-text">Berhasil</span>
+    </div>
+
+    <!-- Layar Kunci Admin -->
+    <div id="lock-screen" class="flex-1 flex items-center justify-center p-6 bg-[#f4f8f0]">
+      <form onsubmit="unlockAdmin(event)" class="w-full max-w-sm bg-white border border-[#cde0bd] rounded-3xl p-6 shadow-lg space-y-4">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#558b2f]">Ayam Jaya Mandiri</div>
+          <h1 class="text-xl font-extrabold text-[#254911]">Masuk Panel Admin</h1>
+          <p class="text-xs text-gray-500 mt-1">Masukkan PIN admin untuk mengelola katalog, pesanan, dan chat.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">PIN Admin</label>
+          <input id="pin-input" type="password" inputmode="numeric" required placeholder="Contoh: 1234" class="w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold" />
+        </div>
+        <p id="pin-error" class="hidden text-xs font-bold text-red-600">PIN salah. Coba lagi.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#254911] hover:bg-[#1c380c] text-white text-xs font-extrabold">Buka Dashboard</button>
+        <div class="text-center">
+          <a href="./index.html" class="text-xs font-bold text-[#558b2f] underline">Kembali ke Katalog Pelanggan</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Workspace Admin -->
+    <div id="admin-shell" class="hidden flex-1 flex flex-col min-h-0">
+      <header class="bg-[#254911] text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#cfe3bf]">Panel Admin</div>
+          <h1 class="text-lg md:text-xl font-extrabold leading-tight">Ayam Jaya Mandiri</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-extrabold">Katalog</a>
+          <button type="button" onclick="exportData()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-extrabold">Export</button>
+          <label class="px-3 py-1.5 rounded-xl bg-[#ff8c00] hover:bg-[#e67e00] text-[11px] font-extrabold cursor-pointer">
+            Import
+            <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="lockAdmin()" class="px-3 py-1.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-[11px] font-extrabold">Kunci</button>
+        </div>
+      </header>
+
+      <main id="content" class="flex-1 overflow-y-auto no-scrollbar p-4 md:p-6 pb-24 space-y-5"></main>
+
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] md:max-w-5xl bg-white border-t border-gray-200 px-3 py-2 z-40 md:rounded-b-[32px]">
+        <div class="grid grid-cols-4 text-center">
+          <button type="button" onclick="setTab('dashboard')" data-tab="dashboard" class="tab-btn py-1.5 text-[11px] font-extrabold text-gray-700">Dashboard</button>
+          <button type="button" onclick="setTab('products')" data-tab="products" class="tab-btn py-1.5 text-[11px] font-extrabold text-gray-700">Dagangan</button>
+          <button type="button" onclick="setTab('orders')" data-tab="orders" class="tab-btn py-1.5 text-[11px] font-extrabold text-gray-700">Pesanan</button>
+          <button type="button" onclick="setTab('chat')" data-tab="chat" class="tab-btn py-1.5 text-[11px] font-extrabold text-gray-700">Chat &amp; Info</button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Modal Tambah/Edit Produk -->
+    <div id="prod-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[480px] max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="prod-modal-title" class="text-lg font-extrabold">Edit Dagangan</h2>
+          <button type="button" onclick="closeProdModal()" class="text-2xl font-bold text-gray-400">&times;</button>
+        </div>
+        <form onsubmit="saveProduct(event)" class="space-y-3 text-xs">
+          <input type="hidden" id="prod-id" />
+          <div class="flex items-center gap-3 bg-[#f4f8f0] p-3 rounded-2xl border border-[#cde0bd]">
+            <div class="w-20 h-20 rounded-xl border bg-white shrink-0 overflow-hidden flex items-center justify-center text-[10px] text-gray-400">
+              <img id="prod-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden')" onerror="this.classList.add('hidden')" />
+              <span id="prod-preview-fallback">No Img</span>
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <label class="block font-extrabold text-[#254911]">Gambar Dagangan</label>
+              <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-[11px]" />
+              <input id="prod-photo" type="text" placeholder="URL atau path gambar" oninput="updatePreviewFromInput()" class="w-full border rounded-xl px-2.5 py-1.5 bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-extrabold block mb-1">Nama Produk</label>
+              <input id="prod-name" type="text" required class="w-full border rounded-xl px-3 py-2 font-semibold" />
+            </div>
+            <div>
+              <label class="font-extrabold block mb-1">Harga (Rp)</label>
+              <input id="prod-price" type="number" min="0" required class="w-full border rounded-xl px-3 py-2 font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-extrabold block mb-1">Satuan</label>
+              <input id="prod-unit" type="text" required placeholder="1 kg" class="w-full border rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="font-extrabold block mb-1">Stok</label>
+              <input id="prod-stock" type="number" min="0" value="50" class="w-full border rounded-xl px-3 py-2" />
+            </div>
+          </div>
+
+          <div>
+            <label class="font-extrabold block mb-1">Subtitle</label>
+            <input id="prod-subtitle" type="text" required class="w-full border rounded-xl px-3 py-2" />
+          </div>
+
+          <div>
+            <label class="font-extrabold block mb-1">Tag (pisah koma)</label>
+            <input id="prod-tags" type="text" value="Semua, Ayam" class="w-full border rounded-xl px-3 py-2" />
+          </div>
+
+          <div>
+            <label class="font-extrabold block mb-1">Deskripsi</label>
+            <textarea id="prod-desc" rows="2" class="w-full border rounded-xl px-3 py-2"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeProdModal()" class="px-4 py-2 rounded-xl bg-gray-100 font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#558b2f] text-white font-extrabold">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ajm_katalog_telur_v10';
+    const SESSION_KEY = 'ajm_admin_unlocked_v1';
+    const ADMIN_PIN = '1234';
+
+    const COURIER_STAGES = [
+      'Pesanan Diterima',
+      'Dikemas Tray Anti-Pecah',
+      'Dijemput Kurir AJM',
+      'Dalam Perjalanan ke Alamat',
+      'Tiba di Tujuan'
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'telur-a', name: 'Telur A', subtitle: 'Ayam negeri · Premium · 1 kg', tags: ['Semua', 'Ayam', 'Premium'], price: 30000, stock: 80, unit: '1 kg', rating: 5, photo: '', desc: 'Produk grade A.' },
+      { id: 'telur-b', name: 'Telur B', subtitle: 'Ayam negeri · Standard · 1 kg', tags: ['Semua', 'Ayam'], price: 26000, stock: 120, unit: '1 kg', rating: 4, photo: '', desc: 'Produk harian ekonomis.' },
+      { id: 'telur-bebek', name: 'Telur Bebek', subtitle: 'Bebek · Standard · 10 butir', tags: ['Semua', 'Bebek'], price: 38000, stock: 45, unit: '10 butir', rating: 5, photo: '', desc: 'Produk bebek.' },
+      { id: 'telur-puyuh', name: 'Telur Puyuh', subtitle: 'Puyuh · Standard · 30 butir', tags: ['Semua', 'Puyuh'], price: 24000, stock: 60, unit: '30 butir', rating: 5, photo: '', desc: 'Produk puyuh.' }
+    ];
+
+    let activeTab = 'dashboard';
+    let db = loadDB();
+
+    function cloneProducts() {
+      return DEFAULT_PRODUCTS.map(p => ({ ...p, tags: [...p.tags] }));
+    }
+
+    function loadDB() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          ...raw,
+          products: Array.isArray(raw.products) && raw.products.length ? raw.products : cloneProducts(),
+          cart: Array.isArray(raw.cart) ? raw.cart : [],
+          orders: Array.isArray(raw.orders) ? raw.orders : [],
+          chatMessages: Array.isArray(raw.chatMessages) ? raw.chatMessages : [],
+          notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
+          storeInfo: raw.storeInfo || { name: 'Ayam Jaya Mandiri', phone: '0812-0000-0000', promo: 'Update stok & pengiriman harian' }
+        };
+      } catch {
+        return {
+          products: cloneProducts(),
+          cart: [],
+          orders: [],
+          chatMessages: [],
+          notifications: [],
+          storeInfo: { name: 'Ayam Jaya Mandiri', phone: '', promo: '' }
+        };
+      }
+    }
+
+    function saveDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function fmt(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2200);
+    }
+
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const val = document.getElementById('pin-input').value.trim();
+      if (val !== ADMIN_PIN) {
+        document.getElementById('pin-error').classList.remove('hidden');
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, '1');
+      document.getElementById('pin-error').classList.add('hidden');
+      syncAuthUI();
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('pin-input').value = '';
+      syncAuthUI();
+    }
+
+    function syncAuthUI() {
+      const unlocked = sessionStorage.getItem(SESSION_KEY) === '1';
+      document.getElementById('lock-screen').classList.toggle('hidden', unlocked);
+      document.getElementById('admin-shell').classList.toggle('hidden', !unlocked);
+      if (unlocked) render();
+    }
+
+    function setTab(tab) { activeTab = tab; render(); }
+
+    function render() {
+      db = loadDB();
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === activeTab;
+        b.classList.toggle('text-[#ff8c00]', on);
+        b.classList.toggle('text-gray
