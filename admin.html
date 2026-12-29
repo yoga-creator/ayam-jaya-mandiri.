@@ -32,19 +32,25 @@
     .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { width: 100%; padding-right: 42px; }
+    .eye-btn {
+      position: absolute; right: 6px; border: none; background: transparent;
+      padding: 4px 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted);
+    }
     .error-text { color: var(--bad); font-size: 12px; margin-bottom: 10px; min-height: 16px; }
 
     header {
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: 0; z-index: 20;
       background: #111827; color: #fff;
       padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     header h1 { margin: 0; font-size: 16px; }
     .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
     .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
     .tab {
       border: 1px solid var(--border); background: #fff; color: var(--text);
@@ -58,7 +64,6 @@
     }
     button { cursor: pointer; background: #fff; color: var(--text); }
     button.primary { background: var(--primary); color: #fff; border: none; font-weight: 600; }
-    button.ok-btn { background: var(--ok); color: #fff; border: none; font-weight: 600; }
     .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; }
     .ok { background: #dcfce7; color: var(--ok); }
     .warn { background: #fef3c7; color: var(--warn); }
@@ -71,28 +76,63 @@
     .img-editor { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
     .hint { font-size: 11px; color: var(--muted); }
     .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
-    .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin-bottom: 10px; }
+
+    /* Notifikasi */
+    .notif-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+    .notif-dot {
+      background: #ef4444; color: #fff; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px;
+    }
+    .notif-panel {
+      position: fixed; right: 16px; top: 64px; width: min(360px, calc(100vw - 32px));
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16); z-index: 30; padding: 14px;
+    }
+    .notif-item { padding: 8px 10px; border-radius: 8px; background: #f8fafc; margin-bottom: 8px; font-size: 13px; }
+    .notif-item.unread { background: #fef3c7; }
+
+    /* Chat Multi-Pembeli */
+    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 12px; }
+    @media (max-width: 720px) { .chat-layout { grid-template-columns: 1fr; } }
+    .buyer-list { display: flex; flex-direction: column; gap: 6px; }
+    .buyer-item {
+      text-align: left; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; background: #fff; display: flex; justify-content: space-between; align-items: center;
+    }
+    .buyer-item.active { border-color: var(--primary); background: #fffbeb; font-weight: 600; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 180px; max-height: 300px; overflow-y: auto; margin-bottom: 10px; }
     .msg { padding: 10px 12px; border-radius: 10px; background: #f1f5f9; font-size: 13px; max-width: 82%; }
     .msg.ajm { background: #fef3c7; align-self: flex-end; }
+    .empty-state {
+      border: 1px dashed var(--border); border-radius: 12px; padding: 28px 16px;
+      text-align: center; color: var(--muted); font-size: 13px;
+    }
   </style>
 </head>
 <body>
-  <!-- HALAMAN LOGIN -->
+  <!-- HALAMAN LOGIN (KOSONG, WAJIB DIKETIK) -->
   <div id="loginScreen" class="login-wrap">
-    <form class="login-card" onsubmit="handleLogin(event)">
+    <form class="login-card" onsubmit="handleLogin(event)" autocomplete="off">
       <h1>Masuk AJM</h1>
-      <p>Ayam Jaya Mandiri · Kelola pesanan, stok &amp; pengiriman</p>
+      <p>Ayam Jaya Mandiri · Silakan masukkan akun Anda</p>
       <div class="field">
         <label for="loginEmail">Email</label>
-        <input id="loginEmail" type="email" value="ajm@ayamjayamandiri.local" required />
+        <input id="loginEmail" type="email" placeholder="Masukkan email" required autocomplete="off" />
       </div>
       <div class="field">
         <label for="loginPassword">Kata Sandi</label>
-        <input id="loginPassword" type="password" value="ajm12345" required />
+        <div class="pw-wrap">
+          <input id="loginPassword" type="password" placeholder="Masukkan kata sandi" required autocomplete="new-password" />
+          <button type="button" class="eye-btn" id="togglePwBtn" aria-label="Tampilkan atau sembunyikan kata sandi" onclick="togglePassword()">
+            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="error-text" id="loginError"></div>
       <button class="primary" type="submit" style="width:100%; padding:10px;">Masuk</button>
-      <p class="hint" style="margin-top:12px;">Demo lokal: <code>ajm@ayamjayamandiri.local</code> / <code>ajm12345</code>. Untuk produksi, ganti ke Supabase Auth.</p>
     </form>
   </div>
 
@@ -104,15 +144,29 @@
         <small id="sessionUser" style="color:#cbd5e1">Karawang Timur · Galuh Mas · Cikarang</small>
       </div>
       <div class="row-actions">
-        <button id="autoToggleBtn" class="primary" onclick="toggleAutoShipping()">Auto-Kirim: ON</button>
+        <button class="notif-btn" onclick="toggleNotifPanel()">
+          Notifikasi <span class="notif-dot" id="notifBadge">0</span>
+        </button>
         <button onclick="addSampleOrder()">+ Order Uji</button>
         <button onclick="resetDemo()">Reset Demo</button>
         <button onclick="logout()">Keluar</button>
       </div>
     </header>
 
+    <div id="notifPanel" class="notif-panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>Notifikasi</strong>
+        <div class="row-actions">
+          <button onclick="markAllNotifRead()">Tandai dibaca</button>
+          <button onclick="toggleNotifPanel()">Tutup</button>
+        </div>
+      </div>
+      <div id="notifList"></div>
+    </div>
+
     <div class="container">
       <div class="grid">
+        <div class="card"><div class="kpi-label">Omset</div><div class="kpi-val" id="kpiRevenue">Rp 0</div></div>
         <div class="card"><div class="kpi-label">Pesanan Aktif</div><div class="kpi-val" id="kpiOrders">0</div></div>
         <div class="card"><div class="kpi-label">Total Keseluruhan Stok</div><div class="kpi-val" id="kpiTotalStock">0</div></div>
         <div class="card"><div class="kpi-label">Refund Pending</div><div class="kpi-val" id="kpiRefunds">0</div></div>
@@ -134,18 +188,13 @@
             <option value="Galuh Mas">Galuh Mas</option>
             <option value="Cikarang">Cikarang</option>
           </select>
-          <label class="hint">
-            Interval simulasi (detik/tahap):
-            <input type="number" id="stepSecInput" min="5" max="3600" value="20" style="width:72px" onchange="updateStepSec()" />
-          </label>
-          <span class="hint" id="autoStatusNote"></span>
+          <span class="hint">Status otomatis saat sudah diterima pembeli akan aktif dari integrasi pembeli/webhook.</span>
         </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>ID</th><th>Pembeli</th><th>Zona</th><th>Item</th>
-                <th>Total</th><th>Status</th><th>Pengiriman &amp; Konfirmasi</th>
+                <th>ID</th><th>Pembeli</th><th>Zona</th><th>Item</th><th>Total</th><th>Status</th>
               </tr>
             </thead>
             <tbody id="ordersBody"></tbody>
@@ -180,42 +229,53 @@
       </section>
 
       <section id="tab-chat" class="card hidden">
-        <div class="chat-box" id="chatBox"></div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-          <button onclick="quickReply('Stok telur hari ini ready, silakan order.')">Stok ready</button>
-          <button onclick="quickReply('Refund diproses maksimal 1x24 jam setelah cek foto.')">Info refund</button>
-          <button onclick="quickReply('Kurir sedang menuju area pengiriman Anda.')">Status kirim</button>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <input id="chatInput" placeholder="Tulis balasan..." style="flex:1" />
-          <button class="primary" onclick="sendChat()">Kirim</button>
+        <div class="chat-layout">
+          <div>
+            <div class="hint" style="margin-bottom:6px;">Pilih pembeli untuk membuka chat</div>
+            <div class="buyer-list" id="buyerList"></div>
+          </div>
+          <div>
+            <div id="chatEmpty" class="empty-state">Pilih salah satu pembeli di sebelah kiri untuk melihat percakapan.</div>
+            <div id="chatThreadWrap" class="hidden">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong id="activeBuyerName"></strong>
+                <button onclick="closeActiveBuyer()">Tutup Chat</button>
+              </div>
+              <div class="chat-box" id="chatBox"></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <button onclick="quickReply('Stok telur hari ini ready, silakan order.')">Stok ready</button>
+                <button onclick="quickReply('Refund diproses maksimal 1x24 jam setelah cek foto.')">Info refund</button>
+                <button onclick="quickReply('Kurir sedang menuju area pengiriman Anda.')">Status kirim</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input id="chatInput" placeholder="Tulis balasan..." style="flex:1" />
+                <button class="primary" onclick="sendChat()">Kirim</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
   </div>
 
   <script>
-    const SESSION_KEY = 'ajm_session_v1';
-    const DATA_KEY = 'ajm_data_v3';
+    const SESSION_KEY = 'ajm_session_v2';
+    const DATA_KEY = 'ajm_data_v4';
     const DEMO_CRED = { email: 'ajm@ayamjayamandiri.local', password: 'ajm12345' };
 
-    // Auto-shipping berhenti di 'Dikirim'; 'Selesai' hanya boleh setelah terkirim ke pembeli.
-    const AUTO_STAGES = ['Baru', 'Dikemas', 'Dikirim'];
-    const ALL_STATUSES = ['Baru', 'Dikemas', 'Dikirim', 'Selesai', 'Batal'];
+    // Tanpa status 'Selesai' di daftar status
+    const ORDER_STATUSES = ['Baru', 'Dikemas', 'Dikirim', 'Diterima Pembeli', 'Batal'];
+
     const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#fef3c7"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#92400e" font-size="14" font-family="sans-serif">Telur Segar</text></svg>'
     );
-    const ZONE_MULTIPLIER = { 'Karawang Timur': 1.0, 'Galuh Mas': 1.2, 'Cikarang': 1.6 };
 
     function createSeed() {
-      const t = Date.now();
       return {
-        autoShipping: true,
-        stepSeconds: 20,
         orders: [
-          { id: 'ORD-101', buyer: 'Budi', zone: 'Karawang Timur', item: 'Telur Negeri 1 Tray', total: 56000, status: 'Baru', autoPaused: false, nextStageAt: t + 20000 },
-          { id: 'ORD-102', buyer: 'Sari', zone: 'Galuh Mas', item: 'Telur Omega 2 Tray', total: 124000, status: 'Dikirim', autoPaused: true, nextStageAt: null },
-          { id: 'ORD-103', buyer: 'Rizky', zone: 'Cikarang', item: 'Telur Negeri 5 Kg', total: 140000, status: 'Selesai', autoPaused: true, nextStageAt: null }
+          { id: 'ORD-101', buyer: 'Budi', zone: 'Karawang Timur', item: 'Telur Negeri 1 Tray', total: 56000, status: 'Baru' },
+          { id: 'ORD-102', buyer: 'Sari', zone: 'Galuh Mas', item: 'Telur Omega 2 Tray', total: 124000, status: 'Dikirim' },
+          { id: 'ORD-103', buyer: 'Rizky', zone: 'Cikarang', item: 'Telur Negeri 5 Kg', total: 140000, status: 'Diterima Pembeli' }
         ],
         stock: [
           { id: 's1', name: 'Telur Ayam Negeri (1 Tray / ~1,8 kg)', price: 56000, qty: 45, image: FALLBACK_IMG },
@@ -227,13 +287,31 @@
           { id: 'RF-11', orderId: 'ORD-098', reason: 'Telur pecah saat pengiriman', note: '2 butir retak di pojok', status: 'Pending' }
         ],
         ratings: [5, 5, 4, 5],
-        chats: [
-          { from: 'buyer', text: 'Stok ready? Mau kirim ke Galuh Mas.' }
-        ]
+        notifications: [
+          { id: 'n1', text: 'Pesanan baru ORD-101 dari Budi (Karawang Timur).', unread: true },
+          { id: 'n2', text: 'Pengajuan refund RF-11 menunggu peninjauan.', unread: true }
+        ],
+        chatsByBuyer: {
+          'Budi': [
+            { from: 'buyer', text: 'Stok ready? Mau kirim ke Karawang Timur.' }
+          ],
+          'Sari': [
+            { from: 'buyer', text: 'Apakah kurir sudah jalan ke Galuh Mas?' }
+          ],
+          'Rizky': [
+            { from: 'buyer', text: 'Paket telur sudah sampai dengan aman.' }
+          ]
+        }
       };
     }
 
     let state = JSON.parse(localStorage.getItem(DATA_KEY) || 'null') || createSeed();
+    let activeBuyer = null; // Tidak langsung menampilkan chat pembeli
+
+    function togglePassword() {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
 
     function handleLogin(e) {
       e.preventDefault();
@@ -242,6 +320,7 @@
       if (email === DEMO_CRED.email && pass === DEMO_CRED.password) {
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ email, at: Date.now() }));
         document.getElementById('loginError').textContent = '';
+        document.getElementById('loginPassword').value = '';
         syncAuthScreen();
       } else {
         document.getElementById('loginError').textContent = 'Email atau kata sandi tidak sesuai.';
@@ -250,6 +329,10 @@
 
     function logout() {
       sessionStorage.removeItem(SESSION_KEY);
+      activeBuyer = null;
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('notifPanel').classList.add('hidden');
       syncAuthScreen();
     }
 
@@ -265,138 +348,55 @@
       }
     }
 
+    // Hook otomatis untuk event "diterima pembeli" (bisa dipanggil dari Supabase Realtime / webhook)
+    function onBuyerConfirmedReceived(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.status = 'Diterima Pembeli';
+      pushNotification(`Pesanan ${orderId} otomatis tercatat Diterima Pembeli.`);
+      save(true);
+    }
+
+    function pushNotification(text) {
+      state.notifications.unshift({ id: 'n_' + Date.now(), text, unread: true });
+    }
+
+    function toggleNotifPanel() {
+      document.getElementById('notifPanel').classList.toggle('hidden');
+      renderNotifications();
+    }
+
+    function markAllNotifRead() {
+      state.notifications.forEach(n => { n.unread = false; });
+      save(true);
+    }
+
+    function renderNotifications() {
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+      document.getElementById('notifBadge').textContent = unreadCount;
+      document.getElementById('notifList').innerHTML = state.notifications.length
+        ? state.notifications.map(n => `<div class="notif-item ${n.unread ? 'unread' : ''}">${escapeHtml(n.text)}</div>`).join('')
+        : '<div class="hint">Belum ada notifikasi.</div>';
+    }
+
     const save = (rerender = true) => {
       localStorage.setItem(DATA_KEY, JSON.stringify(state));
       if (rerender) renderAll();
     };
     const rupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     const escapeAttr = s => String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-
-    function getStageDurationMs(zone) {
-      return Math.max(5000, Math.round((state.stepSeconds || 20) * 1000 * (ZONE_MULTIPLIER[zone] || 1)));
-    }
-
-    function scheduleNextStage(order) {
-      const idx = AUTO_STAGES.indexOf(order.status);
-      if (idx === -1 || idx >= AUTO_STAGES.length - 1 || order.autoPaused) {
-        order.nextStageAt = null;
-        return;
-      }
-      order.nextStageAt = Date.now() + getStageDurationMs(order.zone);
-    }
-
-    function tickAutoShipping() {
-      if (!sessionStorage.getItem(SESSION_KEY)) return;
-      let changed = false;
-      const t = Date.now();
-      document.getElementById('autoToggleBtn').textContent = `Auto-Kirim: ${state.autoShipping ? 'ON' : 'OFF'}`;
-      document.getElementById('stepSecInput').value = state.stepSeconds || 20;
-      document.getElementById('autoStatusNote').textContent = state.autoShipping
-        ? 'Otomatis sampai Dikirim; Selesai wajib konfirmasi terkirim ke pembeli.'
-        : 'Mode manual aktif.';
-
-      if (state.autoShipping) {
-        for (const o of state.orders) {
-          if (o.status === 'Dikirim' || o.status === 'Selesai' || o.status === 'Batal' || o.autoPaused) continue;
-          if (!o.nextStageAt) scheduleNextStage(o);
-          if (o.nextStageAt && t >= o.nextStageAt) {
-            const idx = AUTO_STAGES.indexOf(o.status);
-            if (idx > -1 && idx < AUTO_STAGES.length - 1) {
-              o.status = AUTO_STAGES[idx + 1];
-              o.nextStageAt = null;
-              changed = true;
-              state.chats.push({ from: 'ajm', text: `Pesanan ${o.id} (${o.zone}) berstatus ${o.status}. Menunggu konfirmasi diterima pembeli.` });
-            }
-          }
-        }
-      }
-
-      if (changed) save(true);
-      else updateEtaLabels();
-    }
-
-    function updateEtaLabels() {
-      const t = Date.now();
-      document.querySelectorAll('[data-eta-id]').forEach(el => {
-        const o = state.orders.find(x => x.id === el.getAttribute('data-eta-id'));
-        if (!o) return;
-        if (o.status === 'Selesai') {
-          el.textContent = 'Terkirim';
-          el.className = 'badge ok';
-          return;
-        }
-        if (o.status === 'Dikirim') {
-          el.textContent = 'Menunggu diterima';
-          el.className = 'badge warn';
-          return;
-        }
-        if (!state.autoShipping || o.autoPaused || o.status === 'Batal' || !o.nextStageAt) {
-          el.textContent = o.autoPaused ? 'Paused' : '-';
-          el.className = 'badge warn';
-          return;
-        }
-        const sisa = Math.max(0, Math.ceil((o.nextStageAt - t) / 1000));
-        el.textContent = `Ke Dikirim: ${sisa}d`;
-        el.className = 'badge warn';
-      });
-    }
-
-    function toggleAutoShipping() {
-      state.autoShipping = !state.autoShipping;
-      if (state.autoShipping) {
-        state.orders.forEach(o => {
-          if (!o.autoPaused && AUTO_STAGES.includes(o.status) && o.status !== 'Dikirim' && !o.nextStageAt) {
-            scheduleNextStage(o);
-          }
-        });
-      }
-      save(true);
-    }
-
-    function updateStepSec() {
-      const v = Number(document.getElementById('stepSecInput').value || 20);
-      state.stepSeconds = Math.max(5, Math.min(3600, v));
-      state.orders.forEach(o => {
-        if (!o.autoPaused && AUTO_STAGES.includes(o.status) && o.status !== 'Dikirim') {
-          scheduleNextStage(o);
-        }
-      });
-      save(true);
-    }
-
-    function toggleOrderPause(id) {
-      const o = state.orders.find(x => x.id === id);
-      if (!o || o.status === 'Selesai' || o.status === 'Batal') return;
-      o.autoPaused = !o.autoPaused;
-      if (!o.autoPaused && o.status !== 'Dikirim') scheduleNextStage(o);
-      else o.nextStageAt = null;
-      save(true);
-    }
-
-    function confirmDelivered(id) {
-      const o = state.orders.find(x => x.id === id);
-      if (!o || o.status !== 'Dikirim') return;
-      o.status = 'Selesai';
-      o.nextStageAt = null;
-      o.autoPaused = true;
-      state.chats.push({ from: 'ajm', text: `Pesanan ${o.id} telah diterima pembeli dan ditandai Selesai.` });
-      save(true);
-    }
+    const escapeHtml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
     function addSampleOrder() {
       const zones = ['Karawang Timur', 'Galuh Mas', 'Cikarang'];
-      const zone = zones[state.orders.length % zones.length];
-      const num = 100 + state.orders.length + 1;
-      state.orders.unshift({
-        id: 'ORD-' + num,
-        buyer: 'Pelanggan ' + num,
-        zone,
-        item: 'Telur Negeri 1 Tray',
-        total: 56000,
-        status: 'Baru',
-        autoPaused: false,
-        nextStageAt: Date.now() + getStageDurationMs(zone)
-      });
+      const buyers = ['Budi', 'Sari', 'Rizky', 'Dewi'];
+      const idx = state.orders.length;
+      const buyer = buyers[idx % buyers.length];
+      const zone = zones[idx % zones.length];
+      const id = 'ORD-' + (100 + idx + 1);
+      state.orders.unshift({ id, buyer, zone, item: 'Telur Negeri 1 Tray', total: 56000, status: 'Baru' });
+      if (!state.chatsByBuyer[buyer]) state.chatsByBuyer[buyer] = [];
+      pushNotification(`Pesanan baru ${id} dari ${buyer} (${zone}).`);
       save(true);
     }
 
@@ -411,8 +411,11 @@
     });
 
     function renderKPI() {
-      document.getElementById('kpiOrders').textContent = state.orders.filter(o => o.status !== 'Batal').length;
+      const activeOrders = state.orders.filter(o => o.status !== 'Batal');
+      const omset = activeOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
       const totalStock = state.stock.reduce((sum, s) => sum + Number(s.qty || 0), 0);
+      document.getElementById('kpiRevenue').textContent = rupiah(omset);
+      document.getElementById('kpiOrders').textContent = activeOrders.length;
       document.getElementById('kpiTotalStock').textContent = totalStock;
       document.getElementById('kpiRefunds').textContent = state.refunds.filter(r => r.status === 'Pending').length;
       const avg = state.ratings.length ? (state.ratings.reduce((a,b)=>a+b,0)/state.ratings.length).toFixed(1) : '0.0';
@@ -422,57 +425,34 @@
     function renderOrders() {
       const zone = document.getElementById('zoneFilter').value;
       const rows = state.orders.filter(o => zone === 'ALL' || o.zone === zone);
-      document.getElementById('ordersBody').innerHTML = rows.map(o => {
-        const canFinish = o.status === 'Dikirim' || o.status === 'Selesai';
-        return `
-          <tr>
-            <td>${o.id}</td>
-            <td>${o.buyer}</td>
-            <td>${o.zone}</td>
-            <td>${o.item}</td>
-            <td>${rupiah(o.total)}</td>
-            <td>
-              <select onchange="updateOrderStatus('${o.id}', this.value)">
-                ${ALL_STATUSES.map(s => {
-                  const disabled = (s === 'Selesai' && !canFinish) ? 'disabled' : '';
-                  return `<option ${o.status===s?'selected':''} ${disabled}>${s}</option>`;
-                }).join('')}
-              </select>
-            </td>
-            <td>
-              <div class="row-actions">
-                <span class="badge warn" data-eta-id="${o.id}">-</span>
-                ${o.status === 'Dikirim' ? `<button class="ok-btn" onclick="confirmDelivered('${o.id}')">Konfirmasi Terkirim</button>` : ''}
-                ${(o.status === 'Baru' || o.status === 'Dikemas') ? `<button onclick="toggleOrderPause('${o.id}')">${o.autoPaused ? 'Resume' : 'Pause'}</button>` : ''}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      updateEtaLabels();
+      document.getElementById('ordersBody').innerHTML = rows.map(o => `
+        <tr>
+          <td>${escapeHtml(o.id)}</td>
+          <td>${escapeHtml(o.buyer)}</td>
+          <td>${escapeHtml(o.zone)}</td>
+          <td>${escapeHtml(o.item)}</td>
+          <td>${rupiah(o.total)}</td>
+          <td>
+            <select onchange="updateOrderStatus('${o.id}', this.value)">
+              ${ORDER_STATUSES.map(s => `<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
     }
 
     function updateOrderStatus(id, status) {
       const o = state.orders.find(x => x.id === id);
       if (!o) return;
-      if (status === 'Selesai' && o.status !== 'Dikirim') {
-        alert('Status Selesai hanya bisa dipilih setelah pesanan terkirim (Dikirim) ke pembeli.');
-        renderOrders();
-        return;
-      }
       o.status = status;
-      if (status === 'Selesai' || status === 'Batal' || status === 'Dikirim') {
-        o.nextStageAt = null;
-      } else if (!o.autoPaused) {
-        scheduleNextStage(o);
-      }
+      pushNotification(`Status ${id} diubah menjadi ${status}.`);
       save(true);
     }
 
     function addProduct() {
       const name = document.getElementById('newProdName').value.trim();
       const price = Number(document.getElementById('newProdPrice').value || 0);
-      const qty = Number(document.getElementById('newProdQty').value || 0);
+      const qty = Math.max(0, Number(document.getElementById('newProdQty').value || 0));
       const image = document.getElementById('newProdImg').value.trim() || FALLBACK_IMG;
       if (!name) return;
       state.stock.push({ id: 's_' + Date.now(), name, price, qty, image });
@@ -480,6 +460,7 @@
       document.getElementById('newProdPrice').value = '';
       document.getElementById('newProdQty').value = '';
       document.getElementById('newProdImg').value = '';
+      pushNotification(`Katalog baru ditambahkan: ${name}.`);
       save(true);
     }
 
@@ -491,7 +472,7 @@
 
       document.getElementById('stockBody').innerHTML = state.stock.map(s => `
         <tr>
-          <td><img class="thumb" src="${s.image || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeAttr(s.name)}" /></td>
+          <td><img class="thumb" src="${escapeAttr(s.image || FALLBACK_IMG)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeAttr(s.name)}" /></td>
           <td>
             <input type="text" id="n-${s.id}" value="${escapeAttr(s.name)}" style="min-width:180px" />
             <div><span class="badge ${Number(s.qty) === 0 ? 'bad' : 'ok'}" style="margin-top:4px">${Number(s.qty) === 0 ? 'Habis' : 'Tersedia'}</span></div>
@@ -540,6 +521,7 @@
       item.qty = Math.max(0, Number(document.getElementById('q-' + id).value || 0));
       const urlVal = document.getElementById('img-' + id).value.trim();
       if (urlVal) item.image = urlVal;
+      pushNotification(`Stok & katalog diperbarui: ${item.name}.`);
       save(true);
     }
 
@@ -548,10 +530,10 @@
         const cls = r.status === 'Disetujui' ? 'ok' : r.status === 'Ditolak' ? 'bad' : 'warn';
         return `
           <tr>
-            <td>${r.orderId}</td>
-            <td>${r.reason}</td>
-            <td>${r.note}</td>
-            <td><span class="badge ${cls}">${r.status}</span></td>
+            <td>${escapeHtml(r.orderId)}</td>
+            <td>${escapeHtml(r.reason)}</td>
+            <td>${escapeHtml(r.note)}</td>
+            <td><span class="badge ${cls}">${escapeHtml(r.status)}</span></td>
             <td class="row-actions">
               <button class="primary" onclick="setRefund('${r.id}','Disetujui')">Setujui</button>
               <button onclick="setRefund('${r.id}','Ditolak')">Tolak</button>
@@ -563,37 +545,79 @@
 
     function setRefund(id, status) {
       const r = state.refunds.find(x => x.id === id);
-      if (r) { r.status = status; save(true); }
+      if (!r) return;
+      r.status = status;
+      pushNotification(`Refund ${r.orderId}: ${status}.`);
+      save(true);
     }
 
     function renderChat() {
-      document.getElementById('chatBox').innerHTML = state.chats.map(c => `
-        <div class="msg ${c.from !== 'buyer' ? 'ajm' : ''}">${c.text}</div>
+      const buyers = Object.keys(state.chatsByBuyer || {});
+      document.getElementById('buyerList').innerHTML = buyers.map(name => {
+        const msgs = state.chatsByBuyer[name] || [];
+        const last = msgs[msgs.length - 1];
+        return `
+          <button class="buyer-item ${activeBuyer === name ? 'active' : ''}" onclick="selectBuyer('${escapeAttr(name)}')">
+            <div>
+              <div>${escapeHtml(name)}</div>
+              <div class="hint">${last ? escapeHtml(last.text.slice(0, 32)) : 'Belum ada pesan'}</div>
+            </div>
+            <span class="badge warn">${msgs.length}</span>
+          </button>
+        `;
+      }).join('');
+
+      const hasActive = Boolean(activeBuyer && state.chatsByBuyer[activeBuyer]);
+      document.getElementById('chatEmpty').classList.toggle('hidden', hasActive);
+      document.getElementById('chatThreadWrap').classList.toggle('hidden', !hasActive);
+      if (!hasActive) return;
+
+      document.getElementById('activeBuyerName').textContent = activeBuyer;
+      const msgs = state.chatsByBuyer[activeBuyer] || [];
+      document.getElementById('chatBox').innerHTML = msgs.map(c => `
+        <div class="msg ${c.from !== 'buyer' ? 'ajm' : ''}">${escapeHtml(c.text)}</div>
       `).join('');
     }
 
+    function selectBuyer(name) {
+      activeBuyer = name;
+      renderChat();
+    }
+
+    function closeActiveBuyer() {
+      activeBuyer = null;
+      renderChat();
+    }
+
     function quickReply(text) { document.getElementById('chatInput').value = text; }
+
     function sendChat() {
+      if (!activeBuyer) return;
       const inp = document.getElementById('chatInput');
       const text = inp.value.trim();
       if (!text) return;
-      state.chats.push({ from: 'ajm', text });
+      if (!state.chatsByBuyer[activeBuyer]) state.chatsByBuyer[activeBuyer] = [];
+      state.chatsByBuyer[activeBuyer].push({ from: 'ajm', text });
       inp.value = '';
       save(true);
     }
 
     function resetDemo() {
       state = createSeed();
+      activeBuyer = null;
       save(true);
     }
 
     function renderAll() {
-      renderKPI(); renderOrders(); renderStock(); renderRefunds(); renderChat();
-      tickAutoShipping();
+      renderKPI();
+      renderOrders();
+      renderStock();
+      renderRefunds();
+      renderChat();
+      renderNotifications();
     }
 
     syncAuthScreen();
-    setInterval(tickAutoShipping, 1000);
   </script>
 </body>
 </html>
