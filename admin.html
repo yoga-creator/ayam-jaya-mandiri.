@@ -96,6 +96,104 @@
       <div class="row-actions">
         <button onclick="toggleNotifPanel()">Notifikasi <span class="notif-dot" id="notifBadge">0</span></button>
         <button onclick="logout()">Keluar</button>
+      </div><!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AJM — Ayam Jaya Mandiri</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #ffffff; --text: #18202c; --muted: #5c687a;
+      --primary: #d97706; --ok: #15803d; --warn: #b45309; --bad: #b91c1c; --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .login-card {
+      width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { width: 100%; padding-right: 42px; }
+    .eye-btn { position: absolute; right: 6px; border: none; background: transparent; padding: 4px 6px; cursor: pointer; color: var(--muted); }
+    .error-text { color: var(--bad); font-size: 12px; margin-bottom: 10px; min-height: 16px; }
+    header {
+      position: sticky; top: 0; z-index: 20; background: #111827; color: #fff;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+    .tab { border: 1px solid var(--border); background: #fff; padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; font-weight: 600; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    select, input, button { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; }
+    button { cursor: pointer; background: #fff; color: var(--text); }
+    button.primary { background: var(--primary); color: #fff; border: none; font-weight: 600; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; }
+    .ok { background: #dcfce7; color: var(--ok); }
+    .warn { background: #fef3c7; color: var(--warn); }
+    .bad { background: #fee2e2; color: var(--bad); }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: #f1f5f9; display: block; }
+    .hint { font-size: 11px; color: var(--muted); }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .notif-dot { background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    .notif-panel {
+      position: fixed; right: 16px; top: 64px; width: min(360px, calc(100vw - 32px));
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16); z-index: 30; padding: 14px;
+    }
+    .notif-item { padding: 8px 10px; border-radius: 8px; background: #f8fafc; margin-bottom: 8px; font-size: 13px; }
+    .notif-item.unread { background: #fef3c7; }
+    .buyer-list { display: flex; flex-direction: column; gap: 8px; }
+    .buyer-item { text-align: left; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .chat-full { display: flex; flex-direction: column; gap: 10px; }
+    .chat-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 260px; max-height: 60vh; overflow-y: auto; }
+    .msg { padding: 10px 12px; border-radius: 10px; background: #f1f5f9; font-size: 13px; max-width: 82%; }
+    .msg.ajm { background: #fef3c7; align-self: flex-end; }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login-wrap">
+    <form class="login-card" onsubmit="handleLogin(event)" autocomplete="off">
+      <h1 style="margin:0 0 4px;font-size:20px;">Masuk AJM</h1>
+      <p style="margin:0 0 18px;color:var(--muted);font-size:13px;">Ayam Jaya Mandiri · Akun Admin</p>
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" placeholder="Masukkan email" required autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Kata Sandi</label>
+        <div class="pw-wrap">
+          <input id="loginPassword" type="password" placeholder="Masukkan kata sandi" required autocomplete="new-password" />
+          <button type="button" class="eye-btn" onclick="togglePassword()" aria-label="Lihat kata sandi">👁</button>
+        </div>
+      </div>
+      <div class="error-text" id="loginError"></div>
+      <button class="primary" type="submit" style="width:100%;padding:10px;">Masuk</button>
+    </form>
+  </div>
+
+  <div id="appScreen" class="hidden">
+    <header>
+      <div>
+        <strong style="font-size:16px;">AJM · Ayam Jaya Mandiri</strong>
+        <div id="sessionUser" style="font-size:12px;color:#cbd5e1;">Terhubung Supabase</div>
+      </div>
+      <div class="row-actions">
+        <button onclick="toggleNotifPanel()">Notifikasi <span class="notif-dot" id="notifBadge">0</span></button>
+        <button onclick="logout()">Keluar</button>
       </div>
     </header>
 
@@ -188,8 +286,367 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+    const SUPABASE_URL = 'https://becahfigglatoxzreeph.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_tAIW_bw-WKx6KVOopBBBsA_pBYe2210';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ORDER_STATUSES = ['Baru', 'Dikemas', 'Dikirim', 'Diterima Pembeli', 'Batal'];
+    const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#fef3c7"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#92400e" font-size="14">Telur</text></svg>');
+
+    let currentUser = null;
+    let activeThreadId = null;
+    let realtimeChannel = null;
+    let state = { products: [], orders: [], refunds: [], messages: [], notifications: [], profiles: {} };
+
+    const rupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    function togglePassword() {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById('loginError').textContent = error.message;
+        return;
+      }
+      const { data: prof } = await sb.from('profiles').select('role').eq('id', data.user.id).single();
+      if (!prof || prof.role !== 'admin') {
+        await sb.auth.signOut();
+        document.getElementById('loginError').textContent = 'Akun ini bukan admin.';
+        return;
+      }
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('loginPassword').value = '';
+      await bootAdmin(data.user);
+    }
+
+    async function logout() {
+      if (realtimeChannel) await sb.removeChannel(realtimeChannel);
+      await sb.auth.signOut();
+      currentUser = null;
+      activeThreadId = null;
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    async function bootAdmin(user) {
+      currentUser = user;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('sessionUser').textContent = `${user.email} · Realtime Aktif`;
+      await loadAll();
+      subscribeRealtime();
+    }
+
+    async function loadAll() {
+      const [prods, orders, refunds, msgs, notifs, profs] = await Promise.all([
+        sb.from('products').select('*').order('name'),
+        sb.from('orders').select('*').order('created_at', { ascending: false }),
+        sb.from('refunds').select('*').order('created_at', { ascending: false }),
+        sb.from('messages').select('*').order('created_at', { ascending: true }),
+        sb.from('notifications').select('*').eq('target_role', 'admin').order('created_at', { ascending: false }).limit(30),
+        sb.from('profiles').select('id, full_name')
+      ]);
+      state.products = prods.data || [];
+      state.orders = orders.data || [];
+      state.refunds = refunds.data || [];
+      state.messages = msgs.data || [];
+      state.notifications = notifs.data || [];
+      state.profiles = Object.fromEntries((profs.data || []).map(p => [p.id, p.full_name || p.id.slice(0, 8)]));
+      renderAll();
+    }
+
+    function subscribeRealtime() {
+      if (realtimeChannel) sb.removeChannel(realtimeChannel);
+      realtimeChannel = sb.channel('ajm-admin-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, loadAll)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, loadAll)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'refunds' }, loadAll)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, loadAll)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, loadAll)
+        .subscribe();
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['orders','stock','refunds','chat'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+      };
+    });
+
+    function toggleNotifPanel() { document.getElementById('notifPanel').classList.toggle('hidden'); }
+    async function markAllNotifRead() {
+      await sb.from('notifications').update({ is_read: true }).eq('target_role', 'admin').eq('is_read', false);
+      await loadAll();
+    }
+
+    function renderAll() {
+      const activeOrders = state.orders.filter(o => o.status !== 'Batal');
+      document.getElementById('kpiRevenue').textContent = rupiah(activeOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0));
+      document.getElementById('kpiOrders').textContent = activeOrders.length;
+      document.getElementById('kpiTotalStock').textContent = state.products.reduce((s, p) => s + Number(p.stock_qty || 0), 0);
+      document.getElementById('kpiRefunds').textContent = state.refunds.filter(r => r.status === 'Pending').length;
+
+      const unread = state.notifications.filter(n => !n.is_read).length;
+      document.getElementById('notifBadge').textContent = unread;
+      document.getElementById('notifList').innerHTML = state.notifications.map(n =>
+        `<div class="notif-item ${!n.is_read ? 'unread' : ''}"><strong>${esc(n.title)}</strong><br>${esc(n.body)}</div>`
+      ).join('') || '<div class="hint">Belum ada notifikasi.</div>';
+
+      renderOrders();
+      renderStock();
+      renderRefunds();
+      renderChat();
+    }
+
+    function renderOrders() {
+      const zone = document.getElementById('zoneFilter').value;
+      const rows = state.orders.filter(o => zone === 'ALL' || o.zone === zone);
+      document.getElementById('ordersBody').innerHTML = rows.map(o => `
+        <tr>
+          <td>${esc(o.order_code)}</td>
+          <td>${esc(state.profiles[o.buyer_id] || o.buyer_id.slice(0, 8))}</td>
+          <td>${esc(o.zone)}</td>
+          <td>${rupiah(o.total_amount)}</td>
+          <td>
+            <select onchange="updateOrderStatus('${o.id}', this.value)">
+              ${ORDER_STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateOrderStatus(id, status) {
+      await sb.from('orders').update({ status }).eq('id', id);
+    }
+
+    async function addProduct() {
+      const name = document.getElementById('newProdName').value.trim();
+      const price = Number(document.getElementById('newProdPrice').value || 0);
+      const stock_qty = Math.max(0, Number(document.getElementById('newProdQty').value || 0));
+      if (!name) return;
+      await sb.from('products').insert({ name, price, stock_qty, is_active: true });
+      document.getElementById('newProdName').value = '';
+      document.getElementById('newProdPrice').value = '';
+      document.getElementById('newProdQty').value = '';
+    }
+
+    function renderStock() {
+      const total = state.products.reduce((s, p) => s + Number(p.stock_qty || 0), 0);
+      document.getElementById('stockSummaryNote').textContent = `${state.products.length} varian · Total ${total} unit`;
+      document.getElementById('stockBody').innerHTML = state.products.map(p => `
+        <tr>
+          <td><img class="thumb" src="${esc(p.image_url || FALLBACK_IMG)}" onerror="this.src='${FALLBACK_IMG}'" /></td>
+          <td><input id="pn-${p.id}" value="${esc(p.name)}" /></td>
+          <td><input id="pp-${p.id}" type="number" value="${p.price}" style="width:95px" /></td>
+          <td><input id="pq-${p.id}" type="number" min="0" value="${p.stock_qty}" style="width:72px" /></td>
+          <td><input type="file" accept="image/*" onchange="uploadProductPhoto('${p.id}', this)" /></td>
+          <td><button class="primary" onclick="saveProduct('${p.id}')">Simpan</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function uploadProductPhoto(id, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const path = `${id}-${Date.now()}.${file.name.split('.').pop() || 'jpg'}`;
+      const { error } = await sb.storage.from('product-images').upload(path, file, { upsert: true });
+      if (error) return alert(error.message);
+      const { data } = sb.storage.from('product-images').getPublicUrl(path);
+      await sb.from('products').update({ image_url: data.publicUrl, updated_at: new Date().toISOString() }).eq('id', id);
+    }
+
+    async function saveProduct(id) {
+      await sb.from('products').update({
+        name: document.getElementById('pn-' + id).value.trim(),
+        price: Number(document.getElementById('pp-' + id).value || 0),
+        stock_qty: Math.max(0, Number(document.getElementById('pq-' + id).value || 0)),
+        updated_at: new Date().toISOString()
+      }).eq('id', id);
+    }
+
+    function renderRefunds() {
+      document.getElementById('refundsBody').innerHTML = state.refunds.map(r => `
+        <tr>
+          <td>${esc(r.reason)}</td>
+          <td>${esc(r.note || '-')}</td>
+          <td><span class="badge ${r.status === 'Disetujui' ? 'ok' : r.status === 'Ditolak' ? 'bad' : 'warn'}">${esc(r.status)}</span></td>
+          <td class="row-actions">
+            <button class="primary" onclick="setRefund('${r.id}','Disetujui')">Setujui</button>
+            <button onclick="setRefund('${r.id}','Ditolak')">Tolak</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function setRefund(id, status) {
+      await sb.from('refunds').update({ status }).eq('id', id);
+    }
+
+    function renderChat() {
+      const hasActive = Boolean(activeThreadId);
+      document.getElementById('buyerListWrap').classList.toggle('hidden', hasActive);
+      document.getElementById('chatThreadWrap').classList.toggle('hidden', !hasActive);
+
+      if (!hasActive) {
+        const grouped = {};
+        for (const m of state.messages) {
+          if (!grouped[m.thread_buyer_id]) grouped[m.thread_buyer_id] = [];
+          grouped[m.thread_buyer_id].push(m);
+        }
+        document.getElementById('buyerList').innerHTML = Object.entries(grouped).map(([tid, msgs]) => {
+          const last = msgs[msgs.length - 1];
+          return `
+            <button class="buyer-item" onclick="selectBuyer('${tid}')">
+              <div>
+                <div>${esc(state.profiles[tid] || tid.slice(0, 8))}</div>
+                <div class="hint">${esc((last?.body || '').slice(0, 60))}</div>
+              </div>
+              <span class="badge warn">${msgs.length}</span>
+            </button>
+          `;
+        }).join('') || '<div class="hint">Belum ada chat pembeli.</div>';
+        return;
+      }
+
+      document.getElementById('activeBuyerName').textContent = state.profiles[activeThreadId] || activeThreadId.slice(0, 8);
+      const msgs = state.messages.filter(m => m.thread_buyer_id === activeThreadId);
+      document.getElementById('chatBox').innerHTML = msgs.map(m =>
+        `<div class="msg ${m.sender_role === 'admin' ? 'ajm' : ''}">${esc(m.body)}</div>`
+      ).join('');
+    }
+
+    function selectBuyer(tid) { activeThreadId = tid; renderChat(); }
+    function closeActiveBuyer() { activeThreadId = null; renderChat(); }
+
+    async function sendChat() {
+      if (!activeThreadId || !currentUser) return;
+      const inp = document.getElementById('chatInput');
+      const body = inp.value.trim();
+      if (!body) return;
+      await sb.from('messages').insert({
+        thread_buyer_id: activeThreadId,
+        sender_id: currentUser.id,
+        sender_role: 'admin',
+        body
+      });
+      inp.value = '';
+    }
+
+    (async () => {
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        const { data: prof } = await sb.from('profiles').select('role').eq('id', data.session.user.id).single();
+        if (prof?.role === 'admin') await bootAdmin(data.session.user);
+      }
+    })();
+  </script>
+</body>
+</html>
+
+    </header>
+
+    <div id="notifPanel" class="notif-panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Notifikasi</strong>
+        <div class="row-actions">
+          <button onclick="markAllNotifRead()">Tandai dibaca</button>
+          <button onclick="toggleNotifPanel()">Tutup</button>
+        </div>
+      </div>
+      <div id="notifList"></div>
+    </div>
+
+    <div class="container">
+      <div class="grid">
+        <div class="card"><div class="kpi-label">Omset</div><div class="kpi-val" id="kpiRevenue">Rp 0</div></div>
+        <div class="card"><div class="kpi-label">Pesanan Aktif</div><div class="kpi-val" id="kpiOrders">0</div></div>
+        <div class="card"><div class="kpi-label">Total Keseluruhan Stok</div><div class="kpi-val" id="kpiTotalStock">0</div></div>
+        <div class="card"><div class="kpi-label">Refund Pending</div><div class="kpi-val" id="kpiRefunds">0</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="orders">Pesanan</button>
+        <button class="tab" data-tab="stock">Keseluruhan Stok &amp; Gambar</button>
+        <button class="tab" data-tab="refunds">Refund</button>
+        <button class="tab" data-tab="chat">Chat</button>
+      </div>
+
+      <section id="tab-orders" class="card">
+        <div class="toolbar">
+          <select id="zoneFilter" onchange="renderOrders()">
+            <option value="ALL">Semua Zona</option>
+            <option value="Karawang Timur">Karawang Timur</option>
+            <option value="Galuh Mas">Galuh Mas</option>
+            <option value="Cikarang">Cikarang</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Kode</th><th>Pembeli</th><th>Zona</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-stock" class="card hidden">
+        <div class="toolbar">
+          <input id="newProdName" placeholder="Nama varian telur..." />
+          <input id="newProdPrice" type="number" placeholder="Harga" style="width:110px" />
+          <input id="newProdQty" type="number" placeholder="Stok" style="width:80px" />
+          <button class="primary" onclick="addProduct()">+ Tambah</button>
+          <span class="hint" id="stockSummaryNote"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Foto</th><th>Varian</th><th>Harga</th><th>Stok</th><th>Upload Foto</th><th>Aksi</th></tr></thead>
+            <tbody id="stockBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-refunds" class="card hidden">
+        <table>
+          <thead><tr><th>Alasan</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="refundsBody"></tbody>
+        </table>
+      </section>
+
+      <section id="tab-chat" class="card hidden">
+        <div id="buyerListWrap">
+          <div class="hint" style="margin-bottom:8px;">Pilih pembeli untuk membuka chat penuh</div>
+          <div class="buyer-list" id="buyerList"></div>
+        </div>
+        <div id="chatThreadWrap" class="chat-full hidden">
+          <div class="chat-header">
+            <div class="row-actions">
+              <button onclick="closeActiveBuyer()">← Daftar Pembeli</button>
+              <strong id="activeBuyerName"></strong>
+            </div>
+          </div>
+          <div class="chat-box" id="chatBox"></div>
+          <div style="display:flex;gap:8px;">
+            <input id="chatInput" placeholder="Tulis balasan..." style="flex:1" />
+            <button class="primary" onclick="sendChat()">Kirim</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://becahfigglatoxzreeph.supabase.co';
+    const SUPABASE_ANON_KEY = 'TEMPEL_PUBLISHABLE_KEY_KAMU_DI_SINI';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const ORDER_STATUSES = ['Baru', 'Dikemas', 'Dikirim', 'Diterima Pembeli', 'Batal'];
