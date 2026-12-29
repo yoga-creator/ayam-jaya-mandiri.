@@ -91,22 +91,24 @@
     .notif-item { padding: 8px 10px; border-radius: 8px; background: #f8fafc; margin-bottom: 8px; font-size: 13px; }
     .notif-item.unread { background: #fef3c7; }
 
-    /* Chat Multi-Pembeli */
-    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 12px; }
-    @media (max-width: 720px) { .chat-layout { grid-template-columns: 1fr; } }
-    .buyer-list { display: flex; flex-direction: column; gap: 6px; }
+    /* Chat Full View */
+    .buyer-list { display: flex; flex-direction: column; gap: 8px; }
     .buyer-item {
       text-align: left; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; background: #fff; display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: #fff; display: flex; justify-content: space-between; align-items: center;
     }
-    .buyer-item.active { border-color: var(--primary); background: #fffbeb; font-weight: 600; }
-    .chat-box { display: flex; flex-direction: column; gap: 8px; min-height: 180px; max-height: 300px; overflow-y: auto; margin-bottom: 10px; }
+    .buyer-item:hover { border-color: var(--primary); background: #fffbeb; }
+    .chat-full { display: flex; flex-direction: column; gap: 10px; }
+    .chat-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .chat-box {
+      display: flex; flex-direction: column; gap: 8px;
+      min-height: 260px; max-height: 60vh; overflow-y: auto; padding: 4px 0;
+    }
     .msg { padding: 10px 12px; border-radius: 10px; background: #f1f5f9; font-size: 13px; max-width: 82%; }
     .msg.ajm { background: #fef3c7; align-self: flex-end; }
-    .empty-state {
-      border: 1px dashed var(--border); border-radius: 12px; padding: 28px 16px;
-      text-align: center; color: var(--muted); font-size: 13px;
-    }
   </style>
 </head>
 <body>
@@ -124,7 +126,7 @@
         <div class="pw-wrap">
           <input id="loginPassword" type="password" placeholder="Masukkan kata sandi" required autocomplete="new-password" />
           <button type="button" class="eye-btn" id="togglePwBtn" aria-label="Tampilkan atau sembunyikan kata sandi" onclick="togglePassword()">
-            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
@@ -147,8 +149,6 @@
         <button class="notif-btn" onclick="toggleNotifPanel()">
           Notifikasi <span class="notif-dot" id="notifBadge">0</span>
         </button>
-        <button onclick="addSampleOrder()">+ Order Uji</button>
-        <button onclick="resetDemo()">Reset Demo</button>
         <button onclick="logout()">Keluar</button>
       </div>
     </header>
@@ -229,29 +229,27 @@
       </section>
 
       <section id="tab-chat" class="card hidden">
-        <div class="chat-layout">
-          <div>
-            <div class="hint" style="margin-bottom:6px;">Pilih pembeli untuk membuka chat</div>
-            <div class="buyer-list" id="buyerList"></div>
-          </div>
-          <div>
-            <div id="chatEmpty" class="empty-state">Pilih salah satu pembeli di sebelah kiri untuk melihat percakapan.</div>
-            <div id="chatThreadWrap" class="hidden">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <strong id="activeBuyerName"></strong>
-                <button onclick="closeActiveBuyer()">Tutup Chat</button>
-              </div>
-              <div class="chat-box" id="chatBox"></div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-                <button onclick="quickReply('Stok telur hari ini ready, silakan order.')">Stok ready</button>
-                <button onclick="quickReply('Refund diproses maksimal 1x24 jam setelah cek foto.')">Info refund</button>
-                <button onclick="quickReply('Kurir sedang menuju area pengiriman Anda.')">Status kirim</button>
-              </div>
-              <div style="display:flex; gap:8px;">
-                <input id="chatInput" placeholder="Tulis balasan..." style="flex:1" />
-                <button class="primary" onclick="sendChat()">Kirim</button>
-              </div>
+        <div id="buyerListWrap">
+          <div class="hint" style="margin-bottom:8px;">Pilih pembeli untuk membuka chat penuh</div>
+          <div class="buyer-list" id="buyerList"></div>
+        </div>
+
+        <div id="chatThreadWrap" class="chat-full hidden">
+          <div class="chat-header">
+            <div class="row-actions">
+              <button onclick="closeActiveBuyer()">← Daftar Pembeli</button>
+              <strong id="activeBuyerName"></strong>
             </div>
+          </div>
+          <div class="chat-box" id="chatBox"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button onclick="quickReply('Stok telur hari ini ready, silakan order.')">Stok ready</button>
+            <button onclick="quickReply('Refund diproses maksimal 1x24 jam setelah cek foto.')">Info refund</button>
+            <button onclick="quickReply('Kurir sedang menuju area pengiriman Anda.')">Status kirim</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input id="chatInput" placeholder="Tulis balasan..." style="flex:1" />
+            <button class="primary" onclick="sendChat()">Kirim</button>
           </div>
         </div>
       </section>
@@ -262,10 +260,7 @@
     const SESSION_KEY = 'ajm_session_v2';
     const DATA_KEY = 'ajm_data_v4';
     const DEMO_CRED = { email: 'ajm@ayamjayamandiri.local', password: 'ajm12345' };
-
-    // Tanpa status 'Selesai' di daftar status
     const ORDER_STATUSES = ['Baru', 'Dikemas', 'Dikirim', 'Diterima Pembeli', 'Batal'];
-
     const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#fef3c7"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#92400e" font-size="14" font-family="sans-serif">Telur Segar</text></svg>'
     );
@@ -292,21 +287,15 @@
           { id: 'n2', text: 'Pengajuan refund RF-11 menunggu peninjauan.', unread: true }
         ],
         chatsByBuyer: {
-          'Budi': [
-            { from: 'buyer', text: 'Stok ready? Mau kirim ke Karawang Timur.' }
-          ],
-          'Sari': [
-            { from: 'buyer', text: 'Apakah kurir sudah jalan ke Galuh Mas?' }
-          ],
-          'Rizky': [
-            { from: 'buyer', text: 'Paket telur sudah sampai dengan aman.' }
-          ]
+          'Budi': [{ from: 'buyer', text: 'Stok ready? Mau kirim ke Karawang Timur.' }],
+          'Sari': [{ from: 'buyer', text: 'Apakah kurir sudah jalan ke Galuh Mas?' }],
+          'Rizky': [{ from: 'buyer', text: 'Paket telur sudah sampai dengan aman.' }]
         }
       };
     }
 
     let state = JSON.parse(localStorage.getItem(DATA_KEY) || 'null') || createSeed();
-    let activeBuyer = null; // Tidak langsung menampilkan chat pembeli
+    let activeBuyer = null;
 
     function togglePassword() {
       const inp = document.getElementById('loginPassword');
@@ -348,7 +337,6 @@
       }
     }
 
-    // Hook otomatis untuk event "diterima pembeli" (bisa dipanggil dari Supabase Realtime / webhook)
     function onBuyerConfirmedReceived(orderId) {
       const o = state.orders.find(x => x.id === orderId);
       if (!o) return;
@@ -386,19 +374,6 @@
     const rupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     const escapeAttr = s => String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
     const escapeHtml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-
-    function addSampleOrder() {
-      const zones = ['Karawang Timur', 'Galuh Mas', 'Cikarang'];
-      const buyers = ['Budi', 'Sari', 'Rizky', 'Dewi'];
-      const idx = state.orders.length;
-      const buyer = buyers[idx % buyers.length];
-      const zone = zones[idx % zones.length];
-      const id = 'ORD-' + (100 + idx + 1);
-      state.orders.unshift({ id, buyer, zone, item: 'Telur Negeri 1 Tray', total: 56000, status: 'Baru' });
-      if (!state.chatsByBuyer[buyer]) state.chatsByBuyer[buyer] = [];
-      pushNotification(`Pesanan baru ${id} dari ${buyer} (${zone}).`);
-      save(true);
-    }
 
     document.querySelectorAll('.tab').forEach(btn => {
       btn.onclick = () => {
@@ -552,25 +527,27 @@
     }
 
     function renderChat() {
-      const buyers = Object.keys(state.chatsByBuyer || {});
-      document.getElementById('buyerList').innerHTML = buyers.map(name => {
-        const msgs = state.chatsByBuyer[name] || [];
-        const last = msgs[msgs.length - 1];
-        return `
-          <button class="buyer-item ${activeBuyer === name ? 'active' : ''}" onclick="selectBuyer('${escapeAttr(name)}')">
-            <div>
-              <div>${escapeHtml(name)}</div>
-              <div class="hint">${last ? escapeHtml(last.text.slice(0, 32)) : 'Belum ada pesan'}</div>
-            </div>
-            <span class="badge warn">${msgs.length}</span>
-          </button>
-        `;
-      }).join('');
-
       const hasActive = Boolean(activeBuyer && state.chatsByBuyer[activeBuyer]);
-      document.getElementById('chatEmpty').classList.toggle('hidden', hasActive);
+      document.getElementById('buyerListWrap').classList.toggle('hidden', hasActive);
       document.getElementById('chatThreadWrap').classList.toggle('hidden', !hasActive);
-      if (!hasActive) return;
+
+      if (!hasActive) {
+        const buyers = Object.keys(state.chatsByBuyer || {});
+        document.getElementById('buyerList').innerHTML = buyers.map(name => {
+          const msgs = state.chatsByBuyer[name] || [];
+          const last = msgs[msgs.length - 1];
+          return `
+            <button class="buyer-item" onclick="selectBuyer('${escapeAttr(name)}')">
+              <div>
+                <div>${escapeHtml(name)}</div>
+                <div class="hint">${last ? escapeHtml(last.text.slice(0, 60)) : 'Belum ada pesan'}</div>
+              </div>
+              <span class="badge warn">${msgs.length}</span>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
 
       document.getElementById('activeBuyerName').textContent = activeBuyer;
       const msgs = state.chatsByBuyer[activeBuyer] || [];
@@ -599,12 +576,6 @@
       if (!state.chatsByBuyer[activeBuyer]) state.chatsByBuyer[activeBuyer] = [];
       state.chatsByBuyer[activeBuyer].push({ from: 'ajm', text });
       inp.value = '';
-      save(true);
-    }
-
-    function resetDemo() {
-      state = createSeed();
-      activeBuyer = null;
       save(true);
     }
 
