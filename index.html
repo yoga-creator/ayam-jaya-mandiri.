@@ -859,7 +859,7 @@
       const total = p.price * qty + sh.cost;
       document.getElementById('direct-checkout-content').innerHTML = `
         <div class="flex justify-between mb-3"><div><span class="bg-[#fff3e0] text-[#e67e00] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Checkout 1 Barang</span><h3 class="text-lg font-extrabold mt-1">${escapeHtml(p.name)}</h3></div><button onclick="closeDirectCheckoutModal()" class="text-xl font-bold text-gray-400">&times;</button></div>
-        <div class="bg-[#f8faf6] border rounded-2xl p-3 flex items-center gap-3 mb-3"><div class="w-16 h-16 shrink-0">${eggPhotoCardHTML(p)}</div><div class="flex-1"><div class="text-xs text-gray-600">${formatRupiah(p.price)} /${escapeHtml(p.unit)}</div><div class="flex items-center gap-2 mt-1"><button onclick="changeDirectQty(-1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">-</button><span class="text-xs font-extrabold">${qty}</span><button onclick="changeDirectQty(1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">+</button></div></div><div class="text-sm font-extrabold text-[#2e5214]">${formatRupiah(p.price * qty)}</div></div>
+        <div class="bg-[#f8faf6] border rounded-2xl p-3 flex items-center gap-3 mb-3"><div class="w-16 h-16 shrink-0">${eggPhotoCardHTML(p)}</div><div class="flex-1"><div class="text-xs text-gray-600">${formatRupiah(p.price)} / ${escapeHtml(p.unit)}</div><div class="flex items-center gap-2 mt-1"><button onclick="changeDirectQty(-1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">-</button><span class="text-xs font-extrabold">${qty}</span><button onclick="changeDirectQty(1)" class="w-6 h-6 rounded-full bg-[#5d9632] text-white font-bold text-xs">+</button></div></div><div class="text-sm font-extrabold text-[#2e5214]">${formatRupiah(p.price * qty)}</div></div>
         <select onchange="changeShippingDirect(this.value)" class="w-full border rounded-xl px-3 py-2 text-xs font-bold mb-2.5">${SHIPPING_METHODS.map((m) => `<option value="${m.id}" ${state.selectedShipping === m.id ? 'selected' : ''}>${escapeHtml(m.label)} (${m.cost === 0 ? 'Gratis' : formatRupiah(m.cost)})</option>`).join('')}</select>
         <div class="grid grid-cols-3 gap-1.5">${PAYMENT_METHODS.map((pm) => `<button type="button" onclick="changePaymentDirect('${pm.id}')" class="py-2 rounded-xl text-[11px] font-extrabold border ${state.selectedPayment === pm.id ? 'bg-[#eef5e8] border-[#558b2f] text-[#2e5214]' : 'bg-white border-gray-200'}">${pm.id}</button>`).join('')}</div>
         ${renderPaymentPanel(total, true)}
@@ -926,7 +926,7 @@
       const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       ord.status = st.label;
       ord.courierHistory.unshift({ title: st.label, detail: st.note, time: timeStr });
-      pushNotif('Update Status Kurir', `${ord.id}:${st.label}`);
+      pushNotif('Update Status Kurir', `${ord.id}: ${st.label}`);
       render(); showToast(`Status kurir: ${st.label}`);
     }
 
@@ -936,4 +936,49 @@
         <div class="flex justify-between mb-3"><div><h3 class="text-xl font-extrabold">${escapeHtml(p.name)}</h3><p class="text-xs text-gray-500">${escapeHtml(p.subtitle)}</p></div><button onclick="closeProductModal()" class="text-xl font-bold text-gray-400">&times;</button></div>
         <div class="w-40 mx-auto my-2">${eggPhotoCardHTML(p)}</div>
         <p class="text-xs text-gray-600 my-3">${escapeHtml(p.desc)}</p>
-        <div class="grid grid-cols-12 gap-2.5"><button onclick="addToCart('${p.id}'); closeProductModal();" class="col-span-5 py-3 rounded-xl bg-[#eef5e8] text-[#2e5214] font-extrabold text-xs">+ Keranjang</button><button onclick="closeProductModal(); openDirectCheckout('${p.id}');" class="col-span-7 py-3 rounded-xl bg-[#ff8c00] text-white font-extrabold text-
+        <div class="grid grid-cols-12 gap-2.5"><button onclick="addToCart('${p.id}'); closeProductModal();" class="col-span-5 py-3 rounded-xl bg-[#eef5e8] text-[#2e5214] font-extrabold text-xs">+ Keranjang</button><button onclick="closeProductModal(); openDirectCheckout('${p.id}');" class="col-span-7 py-3 rounded-xl bg-[#ff8c00] text-white font-extrabold text-xs shadow">Checkout (${formatRupiah(p.price)})</button></div>
+      `;
+      document.getElementById('product-modal').classList.remove('hidden');
+    }
+    function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+    function openAddressModal() { document.getElementById('address-input').value = state.user.address; document.getElementById('address-modal').classList.remove('hidden'); }
+    function pickPresetAddress(a) { document.getElementById('address-input').value = a; }
+    function closeAddressModal() { document.getElementById('address-modal').classList.add('hidden'); }
+    function saveAddress() { state.user.address = document.getElementById('address-input').value.trim() || state.user.address; saveState(); closeAddressModal(); render(); if (state.directCheckout) renderDirectCheckoutModal(); }
+    function editProfileField(k, l) { if (k === 'address') return openAddressModal(); const v = prompt(`Ubah ${l}:`, state.user[k]); if (v && v.trim()) { state.user[k] = v.trim(); saveState(); render(); } }
+
+    function updateBadges() {
+      const cartTotal = state.cart.reduce((s, x) => s + x.qty, 0);
+      const cartBadge = document.getElementById('cart-badge-top');
+      if (cartBadge) { cartBadge.textContent = cartTotal; cartBadge.classList.toggle('hidden', cartTotal === 0); }
+      const unread = state.notifications.filter((n) => !n.read).length;
+      const notifBadge = document.getElementById('notif-badge-bottom');
+      if (notifBadge) { notifBadge.textContent = unread; notifBadge.classList.toggle('hidden', unread === 0); }
+    }
+
+    function updateNavActive() {
+      const showNav = state.isAuthenticated && ['home','shop','cart','user'].includes(state.currentPage);
+      document.getElementById('bottom-nav').classList.toggle('hidden', !showNav);
+      document.getElementById('top-right-dock').classList.toggle('hidden', !showNav);
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === state.currentPage;
+        btn.classList.toggle('text-[#ff8c00]', active);
+      });
+    }
+
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/'/g,'&#39;'); }
+
+    function render() {
+      const c = document.getElementById('page-container');
+      if (!state.isAuthenticated && !['register','otp'].includes(state.currentPage)) state.currentPage = 'login';
+      const map = { register: renderRegister, otp: renderOtpPage, home: renderHome, shop: renderShop, cart: renderCart, user: renderUser, login: renderLogin };
+      c.innerHTML = (map[state.currentPage] || renderLogin)();
+      updateNavActive(); updateBadges();
+    }
+
+    render();
+  </script>
+</body>
+</html>
