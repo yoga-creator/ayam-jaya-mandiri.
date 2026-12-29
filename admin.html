@@ -21,10 +21,10 @@
     header {
       position: sticky; top: 0; z-index: 10;
       background: #111827; color: #fff;
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     header h1 { margin: 0; font-size: 16px; }
-    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 16px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .kpi-label { font-size: 12px; color: var(--muted); }
@@ -40,16 +40,24 @@
     select, input, button {
       padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px;
     }
-    button.primary { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button { cursor: pointer; background: #fff; }
+    button.primary { background: var(--primary); color: #fff; border: none; font-weight: 600; }
     .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; }
     .ok { background: #dcfce7; color: var(--ok); }
     .warn { background: #fef3c7; color: var(--warn); }
     .bad { background: #fee2e2; color: var(--bad); }
-    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .hidden { display: none; }
+    .thumb {
+      width: 64px; height: 64px; object-fit: cover; border-radius: 10px;
+      border: 1px solid var(--border); background: #f1f5f9; display: block;
+    }
+    .img-editor { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
+    .hint { font-size: 11px; color: var(--muted); }
     .chat-box { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; margin-bottom: 10px; }
     .msg { padding: 10px 12px; border-radius: 10px; background: #f1f5f9; font-size: 13px; }
     .msg.admin { background: #fef3c7; align-self: flex-end; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
   </style>
 </head>
 <body>
@@ -58,12 +66,16 @@
       <h1>Admin · Ayam Jaya Mandiri</h1>
       <small style="color:#cbd5e1">Karawang Timur · Galuh Mas · Cikarang</small>
     </div>
-    <button onclick="resetDemo()">Reset Demo</button>
+    <div class="row-actions">
+      <button id="autoToggleBtn" class="primary" onclick="toggleAutoShipping()">Auto-Kirim: ON</button>
+      <button onclick="addSampleOrder()">+ Order Uji</button>
+      <button onclick="resetDemo()">Reset Demo</button>
+    </div>
   </header>
 
   <div class="container">
     <div class="grid">
-      <div class="card"><div class="kpi-label">Pesanan Hari Ini</div><div class="kpi-val" id="kpiOrders">0</div></div>
+      <div class="card"><div class="kpi-label">Pesanan Aktif</div><div class="kpi-val" id="kpiOrders">0</div></div>
       <div class="card"><div class="kpi-label">Omzet (Est.)</div><div class="kpi-val" id="kpiRevenue">Rp 0</div></div>
       <div class="card"><div class="kpi-label">Refund Pending</div><div class="kpi-val" id="kpiRefunds">0</div></div>
       <div class="card"><div class="kpi-label">Rating Rata-rata</div><div class="kpi-val" id="kpiRating">0.0</div></div>
@@ -71,24 +83,32 @@
 
     <div class="tabs">
       <button class="tab active" data-tab="orders">Pesanan</button>
-      <button class="tab" data-tab="stock">Stok & Harga</button>
+      <button class="tab" data-tab="stock">Stok, Harga & Gambar</button>
       <button class="tab" data-tab="refunds">Refund</button>
       <button class="tab" data-tab="chat">Chat Admin</button>
     </div>
 
     <section id="tab-orders" class="card">
-      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+      <div class="toolbar">
         <select id="zoneFilter" onchange="renderOrders()">
           <option value="ALL">Semua Zona</option>
           <option value="Karawang Timur">Karawang Timur</option>
           <option value="Galuh Mas">Galuh Mas</option>
           <option value="Cikarang">Cikarang</option>
         </select>
+        <label class="hint">
+          Interval simulasi (detik/tahap):
+          <input type="number" id="stepSecInput" min="5" max="3600" value="20" style="width:72px" onchange="updateStepSec()" />
+        </label>
+        <span class="hint" id="autoStatusNote"></span>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr><th>ID</th><th>Pembeli</th><th>Zona</th><th>Item</th><th>Total</th><th>Status</th></tr>
+            <tr>
+              <th>ID</th><th>Pembeli</th><th>Zona</th><th>Item</th>
+              <th>Total</th><th>Status</th><th>Auto-ETA</th>
+            </tr>
           </thead>
           <tbody id="ordersBody"></tbody>
         </table>
@@ -96,10 +116,21 @@
     </section>
 
     <section id="tab-stock" class="card hidden">
-      <table>
-        <thead><tr><th>Varian Telur</th><th>Harga (Rp)</th><th>Stok (Tray/Kg)</th><th>Aksi</th></tr></thead>
-        <tbody id="stockBody"></tbody>
-      </table>
+      <div class="toolbar">
+        <input id="newProdName" placeholder="Nama varian telur baru..." style="min-width:200px" />
+        <input id="newProdPrice" type="number" placeholder="Harga (Rp)" style="width:120px" />
+        <input id="newProdQty" type="number" placeholder="Stok" style="width:85px" />
+        <input id="newProdImg" placeholder="URL gambar (opsional)" style="min-width:200px" />
+        <button class="primary" onclick="addProduct()">+ Tambah Katalog</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Foto</th><th>Varian Telur</th><th>Harga (Rp)</th><th>Stok</th><th>Ubah Gambar</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="tab-refunds" class="card hidden">
@@ -124,17 +155,31 @@
   </div>
 
   <script>
-    const KEY = 'ajm_admin_v1';
+    const KEY = 'ajm_admin_v2';
+    const STAGES = ['Baru', 'Dikemas', 'Dikirim', 'Selesai'];
+    const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#fef3c7"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#92400e" font-size="14" font-family="sans-serif">Telur Segar</text></svg>'
+    );
+
+    const ZONE_MULTIPLIER = {
+      'Karawang Timur': 1.0,
+      'Galuh Mas': 1.2,
+      'Cikarang': 1.6
+    };
+
+    const now = Date.now();
     const seed = {
+      autoShipping: true,
+      stepSeconds: 20, // Untuk produksi ganti misal 900 (15 menit) atau hitung via backend/cron
       orders: [
-        { id: 'ORD-101', buyer: 'Budi', zone: 'Karawang Timur', item: 'Telur Negeri 1 Tray', total: 56000, status: 'Baru' },
-        { id: 'ORD-102', buyer: 'Sari', zone: 'Galuh Mas', item: 'Telur Omega 2 Tray', total: 124000, status: 'Dikirim' },
-        { id: 'ORD-103', buyer: 'Rizky', zone: 'Cikarang', item: 'Telur Negeri 5 Kg', total: 140000, status: 'Selesai' }
+        { id: 'ORD-101', buyer: 'Budi', zone: 'Karawang Timur', item: 'Telur Negeri 1 Tray', total: 56000, status: 'Baru', autoPaused: false, nextStageAt: now + 20000 },
+        { id: 'ORD-102', buyer: 'Sari', zone: 'Galuh Mas', item: 'Telur Omega 2 Tray', total: 124000, status: 'Dikemas', autoPaused: false, nextStageAt: now + 24000 },
+        { id: 'ORD-103', buyer: 'Rizky', zone: 'Cikarang', item: 'Telur Negeri 5 Kg', total: 140000, status: 'Selesai', autoPaused: true, nextStageAt: null }
       ],
       stock: [
-        { id: 's1', name: 'Telur Ayam Negeri (1 Tray / ~1,8 kg)', price: 56000, qty: 45 },
-        { id: 's2', name: 'Telur Omega-3 (1 Tray)', price: 62000, qty: 18 },
-        { id: 's3', name: 'Telur Kampung (15 Butir)', price: 42000, qty: 0 }
+        { id: 's1', name: 'Telur Ayam Negeri (1 Tray / ~1,8 kg)', price: 56000, qty: 45, image: FALLBACK_IMG },
+        { id: 's2', name: 'Telur Omega-3 (1 Tray)', price: 62000, qty: 18, image: FALLBACK_IMG },
+        { id: 's3', name: 'Telur Kampung (15 Butir)', price: 42000, qty: 0, image: FALLBACK_IMG }
       ],
       refunds: [
         { id: 'RF-11', orderId: 'ORD-098', reason: 'Telur pecah saat pengiriman', note: '2 butir retak di pojok', status: 'Pending' }
@@ -146,8 +191,126 @@
     };
 
     let state = JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(seed);
-    const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); renderAll(); };
+    const save = (rerender = true) => {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      if (rerender) renderAll();
+    };
     const rupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    function getStageDurationMs(zone) {
+      const mult = ZONE_MULTIPLIER[zone] || 1;
+      return Math.max(5000, Math.round((state.stepSeconds || 20) * 1000 * mult));
+    }
+
+    function scheduleNextStage(order) {
+      const idx = STAGES.indexOf(order.status);
+      if (idx === -1 || idx >= STAGES.length - 1 || order.autoPaused) {
+        order.nextStageAt = null;
+        return;
+      }
+      order.nextStageAt = Date.now() + getStageDurationMs(order.zone);
+    }
+
+    function tickAutoShipping() {
+      let changed = false;
+      const t = Date.now();
+      document.getElementById('autoToggleBtn').textContent = `Auto-Kirim: ${state.autoShipping ? 'ON' : 'OFF'}`;
+      document.getElementById('stepSecInput').value = state.stepSeconds || 20;
+      document.getElementById('autoStatusNote').textContent = state.autoShipping
+        ? 'Status pesanan bergerak otomatis sesuai zona.'
+        : 'Mode manual aktif (auto-kirim dijeda).';
+
+      if (state.autoShipping) {
+        for (const o of state.orders) {
+          if (o.status === 'Batal' || o.status === 'Selesai' || o.autoPaused) continue;
+          if (!o.nextStageAt) scheduleNextStage(o);
+          if (o.nextStageAt && t >= o.nextStageAt) {
+            const idx = STAGES.indexOf(o.status);
+            if (idx > -1 && idx < STAGES.length - 1) {
+              o.status = STAGES[idx + 1];
+              changed = true;
+              if (o.status === 'Selesai') {
+                o.nextStageAt = null;
+                state.chats.push({ from: 'admin', text: `Pesanan ${o.id} (${o.zone}) telah ditandai Selesai otomatis.` });
+              } else {
+                scheduleNextStage(o);
+              }
+            }
+          }
+        }
+      }
+
+      if (changed) {
+        save(true);
+      } else {
+        updateEtaLabels();
+      }
+    }
+
+    function updateEtaLabels() {
+      const t = Date.now();
+      document.querySelectorAll('[data-eta-id]').forEach(el => {
+        const id = el.getAttribute('data-eta-id');
+        const o = state.orders.find(x => x.id === id);
+        if (!o) return;
+        if (!state.autoShipping || o.autoPaused || o.status === 'Selesai' || o.status === 'Batal' || !o.nextStageAt) {
+          el.textContent = o.autoPaused ? 'Paused' : '-';
+          return;
+        }
+        const sisa = Math.max(0, Math.ceil((o.nextStageAt - t) / 1000));
+        el.textContent = `${sisa}d lagi`;
+      });
+    }
+
+    function toggleAutoShipping() {
+      state.autoShipping = !state.autoShipping;
+      if (state.autoShipping) {
+        state.orders.forEach(o => {
+          if (!o.autoPaused && o.status !== 'Selesai' && o.status !== 'Batal' && !o.nextStageAt) {
+            scheduleNextStage(o);
+          }
+        });
+      }
+      save(true);
+    }
+
+    function updateStepSec() {
+      const v = Number(document.getElementById('stepSecInput').value || 20);
+      state.stepSeconds = Math.max(5, Math.min(3600, v));
+      state.orders.forEach(o => {
+        if (!o.autoPaused && o.status !== 'Selesai' && o.status !== 'Batal') {
+          scheduleNextStage(o);
+        }
+      });
+      save(true);
+    }
+
+    function toggleOrderPause(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      o.autoPaused = !o.autoPaused;
+      if (!o.autoPaused) scheduleNextStage(o);
+      else o.nextStageAt = null;
+      save(true);
+    }
+
+    function addSampleOrder() {
+      const zones = ['Karawang Timur', 'Galuh Mas', 'Cikarang'];
+      const zone = zones[state.orders.length % zones.length];
+      const num = 100 + state.orders.length + 1;
+      const order = {
+        id: 'ORD-' + num,
+        buyer: 'Pelanggan ' + num,
+        zone,
+        item: 'Telur Negeri 1 Tray',
+        total: 56000,
+        status: 'Baru',
+        autoPaused: false,
+        nextStageAt: Date.now() + getStageDurationMs(zone)
+      };
+      state.orders.unshift(order);
+      save(true);
+    }
 
     document.querySelectorAll('.tab').forEach(btn => {
       btn.onclick = () => {
@@ -160,8 +323,8 @@
     });
 
     function renderKPI() {
-      document.getElementById('kpiOrders').textContent = state.orders.length;
-      const rev = state.orders.reduce((a, b) => a + b.total, 0);
+      document.getElementById('kpiOrders').textContent = state.orders.filter(o => o.status !== 'Batal').length;
+      const rev = state.orders.filter(o => o.status !== 'Batal').reduce((a, b) => a + b.total, 0);
       document.getElementById('kpiRevenue').textContent = rupiah(rev);
       document.getElementById('kpiRefunds').textContent = state.refunds.filter(r => r.status === 'Pending').length;
       const avg = state.ratings.length ? (state.ratings.reduce((a,b)=>a+b,0)/state.ratings.length).toFixed(1) : '0.0';
@@ -183,32 +346,95 @@
               ${['Baru','Dikemas','Dikirim','Selesai','Batal'].map(s => `<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
           </td>
+          <td>
+            <div class="row-actions">
+              <span class="badge warn" data-eta-id="${o.id}">-</span>
+              <button onclick="toggleOrderPause('${o.id}')">${o.autoPaused ? 'Resume' : 'Pause'}</button>
+            </div>
+          </td>
         </tr>
       `).join('');
+      updateEtaLabels();
     }
 
     function updateOrderStatus(id, status) {
       const o = state.orders.find(x => x.id === id);
-      if (o) { o.status = status; save(); }
+      if (!o) return;
+      o.status = status;
+      if (status === 'Selesai' || status === 'Batal') o.nextStageAt = null;
+      else if (!o.autoPaused) scheduleNextStage(o);
+      save(true);
+    }
+
+    function addProduct() {
+      const name = document.getElementById('newProdName').value.trim();
+      const price = Number(document.getElementById('newProdPrice').value || 0);
+      const qty = Number(document.getElementById('newProdQty').value || 0);
+      const image = document.getElementById('newProdImg').value.trim() || FALLBACK_IMG;
+      if (!name) return;
+      state.stock.push({ id: 's_' + Date.now(), name, price, qty, image });
+      document.getElementById('newProdName').value = '';
+      document.getElementById('newProdPrice').value = '';
+      document.getElementById('newProdQty').value = '';
+      document.getElementById('newProdImg').value = '';
+      save(true);
     }
 
     function renderStock() {
       document.getElementById('stockBody').innerHTML = state.stock.map(s => `
         <tr>
-          <td>${s.name}</td>
+          <td><img class="thumb" src="${s.image || FALLBACK_IMG}" onerror="this.src='${FALLBACK_IMG}'" alt="${s.name}" /></td>
+          <td><input type="text" id="n-${s.id}" value="${escapeAttr(s.name)}" style="min-width:180px" /></td>
           <td><input type="number" id="p-${s.id}" value="${s.price}" style="width:100px" /></td>
-          <td><input type="number" id="q-${s.id}" value="${s.qty}" style="width:76px" /></td>
+          <td><input type="number" id="q-${s.id}" value="${s.qty}" style="width:72px" /></td>
+          <td>
+            <div class="img-editor">
+              <input type="text" id="img-${s.id}" value="${escapeAttr(s.image || '')}" placeholder="Tempel URL gambar..." />
+              <div class="row-actions">
+                <input type="file" accept="image/*" onchange="uploadStockImage('${s.id}', this)" />
+                <button onclick="resetStockImage('${s.id}')">Reset Foto</button>
+              </div>
+              <span class="hint">Disarankan foto &lt; 500 KB jika pakai penyimpanan lokal.</span>
+            </div>
+          </td>
           <td><button class="primary" onclick="saveStock('${s.id}')">Simpan</button></td>
         </tr>
       `).join('');
     }
 
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    }
+
+    function uploadStockImage(id, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const item = state.stock.find(x => x.id === id);
+        if (!item) return;
+        item.image = reader.result;
+        save(true);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetStockImage(id) {
+      const item = state.stock.find(x => x.id === id);
+      if (!item) return;
+      item.image = FALLBACK_IMG;
+      save(true);
+    }
+
     function saveStock(id) {
       const item = state.stock.find(x => x.id === id);
       if (!item) return;
+      item.name = document.getElementById('n-' + id).value.trim() || item.name;
       item.price = Number(document.getElementById('p-' + id).value || 0);
       item.qty = Number(document.getElementById('q-' + id).value || 0);
-      save();
+      const urlVal = document.getElementById('img-' + id).value.trim();
+      if (urlVal) item.image = urlVal;
+      save(true);
     }
 
     function renderRefunds() {
@@ -231,7 +457,7 @@
 
     function setRefund(id, status) {
       const r = state.refunds.find(x => x.id === id);
-      if (r) { r.status = status; save(); }
+      if (r) { r.status = status; save(true); }
     }
 
     function renderChat() {
@@ -249,16 +475,24 @@
       if (!text) return;
       state.chats.push({ from: 'admin', text });
       inp.value = '';
-      save();
+      save(true);
     }
 
     function resetDemo() {
-      state = structuredClone(seed);
-      save();
+      const fresh = structuredClone(seed);
+      const t = Date.now();
+      fresh.orders.forEach(o => { if (!o.autoPaused) o.nextStageAt = t + getStageDurationMs(o.zone); });
+      state = fresh;
+      save(true);
     }
 
-    function renderAll() { renderKPI(); renderOrders(); renderStock(); renderRefunds(); renderChat(); }
+    function renderAll() {
+      renderKPI(); renderOrders(); renderStock(); renderRefunds(); renderChat();
+      tickAutoShipping();
+    }
+
     renderAll();
+    setInterval(tickAutoShipping, 1000);
   </script>
 </body>
 </html>
